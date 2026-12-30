@@ -5,7 +5,15 @@ umask 077
 unset PYTHONOPTIMIZE
 p=experiments/switch-feasibility
 case "${1:-}" in
+console)
+  shift
+  if [ ! -x .local/ocr ] || [ scripts/screen.swift -nt .local/ocr ]; then
+    swiftc scripts/screen.swift -o .local/ocr
+  fi
+  exec python3 -B scripts/console.py "$@" ;;
 doctor)
+  command -v swiftc
+  dkp-pacman -Q switch-tools
   for tool in make python3 clang dkp-pacman shasum; do command -v "$tool"; done
   python3 --version
   dkp-pacman -Q devkitA64 devkita64-gcc devkita64-newlib libnx switch-tools

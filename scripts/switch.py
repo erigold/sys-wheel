@@ -46,7 +46,7 @@ def local():
     return files
 
 
-def connect(cfg):
+def settings(cfg):
     require(cfg.get("transport") == "ftp" and cfg.get("remote", ROOT) == ROOT, "transport/path")
     host = ipaddress.IPv4Address(cfg["host"])
     require(any(host in ipaddress.ip_network(net) for net in
@@ -54,6 +54,11 @@ def connect(cfg):
     port, timeout, retries = cfg["port"], cfg.get("timeout", 10), cfg.get("retries", 1)
     for n, lo, hi in ((port, 1, 65535), (timeout, 1, 60), (retries, 0, 3)):
         require(type(n) is int and lo <= n <= hi, "invalid connection setting")
+    return host, port, timeout, retries
+
+
+def connect(cfg):
+    host, port, timeout, retries = settings(cfg)
     for attempt in range(retries + 1):
         ftp = ftplib.FTP(timeout=timeout)
         try:
@@ -106,13 +111,16 @@ def protected(ftp):
     return result
 
 
+STAGE = re.compile(r"sw-(hdls|application-context|ftpd)-[a-f0-9]{32}\.nro")
+
+
 def inventory(ftp):
     matches = [n for n in names(ftp, "/switch") if n.casefold() == "sys-wheel-phase03"]
     if not matches:
         return None
     require(matches == ["sys-wheel-phase03"], "case collision")
     entries = names(ftp, ROOT.rstrip("/"))
-    require(all(n in HASH or LOG.fullmatch(n) for n in entries), "unknown file in target")
+    require(all(n in HASH or STAGE.fullmatch(n) or LOG.fullmatch(n) for n in entries), "unknown file in target")
     return {n: sha(read(ftp, ROOT + n, 1 << 20)) for n in entries}
 
 
@@ -137,6 +145,42 @@ def c26d_observed(data):
                for _, kind, fields in read_records(data))
 
 
+def probe_checks(probe, rows):
+    def entries(kind):
+        return [fields for _, event, fields in rows if event == kind]
+
+    services = {e["call"]: e["rc"] for e in entries("RESULT")}
+    if probe == "application-context":
+        return dict(services=services, contexts=entries("CONTEXT"),
+                    pid_queries=entries("APP_PID"), programs=entries("PROGRAM_ID"),
+                    rechecks=entries("PID_RECHECK"))
+
+    def slots(stage):
+        return {e["index"]: int(e["style"], 16) for e in entries("SLOT") if e["stage"] == stage}
+
+    baseline, during = slots("baseline"), slots("pre-sequence")
+    changed = [i for i in during if during[i] != baseline.get(i)]
+    restored = len(baseline) == 9 and baseline == slots("after-cleanup")
+    checks = entries("ATTACH_CHECK")
+    confirmed = (entries("CLEANUP") == [{"confirmed_by_service": "1"}] and
+                 bool(checks) and checks[-1]["attached"] == "0" and
+                 all(e["expected"] == e["attached"] and int(e["rc"], 16) == 0 for e in checks))
+    expected = "neutral A release-A B release-B left center-after-left right center-after-right A-B-right final-neutral".split()
+    witnessed = entries("WITNESS")
+    published = entries("PUBLISH")
+    ok = (restored and confirmed and len(during) == 9 and len(changed) == 1
+          and baseline[changed[0]] == 0 and during[changed[0]] == 1
+          and [e["state"] for e in witnessed] == expected
+          and [e["state"] for e in published] == ["attach-neutral", *expected, "exit-neutral"]
+          and all(int(e["rc"], 16) == 0 for e in published + entries("RESULT"))
+          and all(w["index"] == changed[0] and w["buttons"] == p["buttons"]
+                  and w["left_x"] == p["left_x"] for w, p in zip(witnessed, published[1:]))
+          and all(int(e["buttons"], 16) == 0 and int(e["left_x"]) == 0 for e in published[-2:])
+          and rows[-1][2].get("reason") == "sequence-witnessed")
+    return dict(services=services, restored=restored, cleanup=confirmed, sequence_verified=ok,
+                witnessed=len(witnessed), physical_marks=entries("PHYSICAL_MARK"))
+
+
 def analyze(data, name):
     probe, tick = LOG.fullmatch(name).groups()
     rows = list(read_records(data))
@@ -145,12 +189,12 @@ def analyze(data, name):
             and header["schema"] == "1", "trace identity")
     if probe == "usb-discovery":
         return summarize(data)
-    return dict(header=header, complete=rows[-1][1] == "END" and
+    return dict(header=header, complete=data.endswith(b"\n") and rows[-1][1] == "END" and
                 not any(k == "INCOMPLETE" for _, k, _ in rows),
-                end=rows[-1][2], records=len(rows))
+                end=rows[-1][2], records=len(rows), checks=probe_checks(probe, rows))
 
 
-def collect(ftp, base, snapshot, cfg):
+def collect(ftp, base, snapshot, cfg, launch=None):
     failures = []
     for name in sorted(snapshot):
         match = LOG.fullmatch(name)
@@ -168,10 +212,17 @@ def collect(ftp, base, snapshot, cfg):
             record["analysis"] = analyze(data, name)
             record["hos"] = record["analysis"]["header"].get("hos", "unknown")
             record["c26d_observed"] = probe == "usb-discovery" and c26d_observed(data)
-            require(record["nro_on_sd"] == HASH[probe + ".nro"], "unverified NRO")
+            if launch:
+                record["launch"] = launch
+                require(launch["saved"] == name and launch["probe"] == probe and
+                        launch["sha256"] == HASH[probe + ".nro"], "launch mismatch")
+                record["nro_on_sd"] = snapshot.get(launch["stage"])
+                require(record["nro_on_sd"] == launch["sha256"], "staging mismatch")
+            else:
+                require(record["nro_on_sd"] == HASH[probe + ".nro"], "unverified NRO")
             require(record["analysis"]["complete"], "incomplete trace")
             save(folder / "summary.json", dict(test=probe, complete=True,
-                 nro_sha256=record["nro_on_sd"], c26d_observed=record["c26d_observed"],
+                 nro_sha256=HASH[probe + ".nro"], c26d_observed=record["c26d_observed"],
                  verdict="PENDING"))
             print(folder, "review required")
         except Exception as exc:
