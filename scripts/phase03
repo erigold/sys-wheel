@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+unset PYTHONOPTIMIZE
+p=experiments/switch-feasibility
+case "${1:-}" in
+doctor)
+  for tool in make python3 clang dkp-pacman shasum; do command -v "$tool"; done
+  python3 --version
+  dkp-pacman -Q devkitA64 devkita64-gcc devkita64-newlib libnx switch-tools
+  test -x "${DEVKITA64:-/opt/devkitpro/devkitA64}/bin/aarch64-none-elf-gcc"
+  ;;
+build)
+  make -C "$p" all
+  scripts/phase03 verify ;;
+reproduce) exec sh "$p/check.sh" ;;
+verify)
+  python3 -B "$p/verify_build.py" "$p/build" usb-discovery hdls application-context
+  python3 -B scripts/switch.py verify ;;
+test|run-phase03)
+  tmp=$(mktemp -d)
+  trap 'rm -r "$tmp"' EXIT
+  export PYTHONPATH=tools/macos-capture:$p:scripts
+  for suite in characterization switch-feasibility automation; do
+    python3 -B -m unittest discover -s "tests/$suite"
+  done
+  clang -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined \
+    -Itests/switch-feasibility -I"$p/common" -I"$p/hdls" \
+    tests/switch-feasibility/hdls_session.c "$p/hdls/session.c" -o "$tmp/session"
+  "$tmp/session"
+  src=${FIXTURES:-evidence/phase-0.2/20261230T002755Z}
+  python3 -B tests/characterization/verify_fixtures.py tests/fixtures/g923-xbox/manifest.json --source "$src"
+  (cd "$src" && shasum -a 256 -c final-session.sha256)
+  if [ "$1" = run-phase03 ]; then
+    shift
+    scripts/phase03 verify
+    python3 -B scripts/switch.py deploy "$@"
+  fi ;;
+*) exec python3 -B scripts/switch.py "$@" ;;
+esac
