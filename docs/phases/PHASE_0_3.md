@@ -1,6 +1,6 @@
 # Phase 0.3 — Nintendo Switch technical feasibility
 
-**DEFER.** The owner authorized Phase 0.3 with a fixed target and independent USB, HDLS, application and lifecycle investigation. The current evidence is the macOS baseline, source review, reproducible Switch cross-builds and host simulation. Console execution and physical evidence are pending.
+**DEFER.** The owner authorized Phase 0.3 with a fixed target and independent USB, HDLS, application and lifecycle investigation. The current evidence is the macOS baseline, source review, reproducible Switch cross-builds and host simulation. Physical traces now cover USB visibility, HDLS and the no-game applet baseline. See the dated checkpoints below.
 
 ## Target and preflight
 
@@ -77,17 +77,17 @@ USB descriptors | PASS | C26D current interface and endpoints recorded
 USB acquisition | DEFERRED | No C26E interface observed
 Physical input | PENDING | IN capture on Switch needed
 Cross-platform consistency | PENDING | Switch bytes and operator labels needed
-HDLS access | PENDING | `hid:dbg` init, work-buffer attach and state result needed
-Virtual controller | PENDING | Npad slot, state readback and removal needed
+HDLS access | PASS | Applet service, attach, state and cleanup verified
+Virtual controller | PASS | One new FullKey slot, 11 witnessed states, slot restored in applet
 End-to-end integration | PENDING | Both independent paths must first pass
 Game smoke test | DEFERRED | Integrated input and neutralization must pass
-Application detection | PENDING | PM access, applet events and independent foreground evidence needed
+Application detection | PENDING | No-game baseline recorded, positive PID and independent foreground evidence pending
 Resource characterization | CONDITIONAL PASS | Static artifacts measured, runtime CPU, memory and latency pending
-Lifecycle | PENDING | Simulated HDLS cleanup checked, console recovery pending
-Coexistence | PENDING | Joy-Con, Pro Controller and installed modules need target observations
+Lifecycle | CONDITIONAL PASS | Timeout and sequence cleanup verified, sleep and focus loss pending
+Coexistence | CONDITIONAL PASS | Joy-Con L across neutral hold only, Pro Controller not tested
 Data integrity | PENDING | Phase 0.2 hashes pass, protected console files and final rollback unverified
 Automated regression | CONDITIONAL PASS | Host baseline and HDLS session checks pass, conditional integration checks still pending
-Safety compliance | CONDITIONAL PASS | Host source and ELF reviewed, supervised physical run pending
+Safety compliance | CONDITIONAL PASS | Supervised applet trials only, no wheel writes
 Phase 0.4 readiness | DEFERRED | USB path, HDLS and runtime lifecycle evidence required
 
 The global verdict stays **DEFER** until target evidence resolves the independent USB and HDLS paths. Review the [ADR updates](../decisions/README.md#phase-03-experiments) with the physical traces before requesting approval for Phase 0.4.
@@ -107,3 +107,13 @@ USB service access and evidence collection PASS. Wheel visibility and mode PENDI
 Same approved USB NRO in applet mode. T16C marked attachment at 3.833 s and removal at 50.686 s. Operator confirmed direct dock connection, calibration, stable rest and subsequent disconnection. Empty baseline, first visible and available 046D:C26D at 21.181 s, still present at the removal mark, absent at 70.009 s. One C26D event, zero C26E events. No acquired interface observed. The 90.011 s session recorded 1,715 samples with a maximum all-query gap of 52.801 ms rounded up. Both event removals succeeded and usb:hs closed. DBI retrieved 5,394 bytes with matching SHA-256 on readback. Private trace retained separately from trial 1.
 
 Current configuration 1, interface 0 alternate 0, class/subclass/protocol FF/47/D0, interrupt IN 0x81 and OUT 0x01, both 64-byte maximum packets and raw interval 1. Availability does not prove acquisition or report delivery. Persistent C26D stops the USB path. No claim, endpoint transfer, mode change or active initialization. Independent HDLS and application context remain pending.
+
+## NetLoader trials — 2026-12-30 UTC
+
+G923 disconnected, games closed, applet hbmenu. Same approved NROs. T16C 2.5 observed the screens. NetLoader launched the tests and FTPD Classic under unique project paths. The three original traces remain private. The downloaded test binaries matched approved hashes. FTPD closed and hbmenu returned after acquisition.
+
+* HDLS neutral hold. The initial OCR check timed out on the word skip. Reinspection confirmed the running probe before X. Four L marks on index 1 (style 4) cover baseline, hold and recovery. The 30-second hold elapsed without Y. Service cleanup and slot restoration confirmed. No sequence claim.
+* HDLS sequence. Only index 0 was present initially. Index 1 was a new FullKey. All 11 requested states were read back including A, B, left X ±16000, combined A+B with positive X and final neutral. Exit neutral, detach, handle check, buffer release and original slot set verified. This does not demonstrate simultaneous physical Joy-Con use during the sequence, gameplay or a resident implementation.
+* Application context. HOS 22.5.0, applet type 2. All three PM service initializations returned zero. Both start and operator samples showed own_focus=1, APP_PID rc=0x0000020f and pid=0. No Program ID lookup or PID recheck ran. Baseline collection PASS. Positive application identification and foreground discrimination remain PENDING.
+
+USB remains gated at C26D. No new USB trial, active initialization, mode change or Phase 0.4 work.

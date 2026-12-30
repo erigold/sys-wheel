@@ -9,3 +9,5 @@
 - Record tradeoffs in [ADRs](docs/decisions/README.md). Before reuse document origin, revision, license obligations and approval. No copying or vendoring during foundation.
 
 - Follow the [automation guide](docs/AUTOMATION.md) and the physical gate. No active initialization, motor requests or unattended input.
+- Prefer sys-wheel T16C, hbmenu NetLoader/nxlink and FTPD for supervised Switch trials. Automate builds, launches and evidence retrieval without browsing the carousel. Never send controls from unknown states.
+- Keep services on a trusted LAN, close FTPD promptly and preserve protected files. Ask for human action only for physical steps, safety or unresolved state.

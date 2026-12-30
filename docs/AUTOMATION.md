@@ -26,7 +26,7 @@ Configurar .local/switch.json fuera de Git con transport igual a ftp, host IPv4 
 
 DBI requiere CWD antes de NLST. Puede enviar ceros tras SIZE. Leer exactamente SIZE, comprobar tamaño de nuevo y tolerar 426 solo al cerrar la lectura acotada. Comparar bytes con el original y repetir SHA-256 en el inventario. Proteger NRO y TOML de GH3, INI y exefs de sys-clk y los ficheros propios. No enumerar otras áreas. Ningún permiso de escritura en Atmosphère. Conservar la carpeta y los logs. Si hay interrupción, inspeccionar session.json, in_progress y switch-status antes de recuperar. Solo created con hash idéntico admite retirada. No borrar restos desconocidos. Proteger el manifiesto local como dato de confianza.
 
-Salir de DBI, seguir el procedimiento físico y volver a abrir FTP después de exportar. El log se asocia por nombre, cabecera y tick. El hash del NRO en SD requiere que el operador confirme qué abrió. Cada descarga usa UTC y UUID, incluso si el archivo ya se descargó. Revisar session.json, errores y observaciones humanas. El analizador USB conserva identidad y disponibilidad. Para HDLS y contexto solo se comprueba estructura y cierre. Revisar manualmente resultados funcionales. Solo transcribir campos revisados de summary.json a documentación. C26D persistente detiene la vía activa. No inferir permisos USB ni compatibilidad.
+Salir de DBI, seguir el procedimiento físico y volver a abrir FTP después de exportar. El log se asocia por nombre, cabecera y tick. El hash del NRO en SD requiere que el operador confirme qué abrió. Cada descarga usa UTC y UUID, incluso si el archivo ya se descargó. Revisar session.json, errores y observaciones humanas. El analizador USB conserva identidad y disponibilidad. Para HDLS se contrastan publicaciones, muestras y restauración de slots. Para contexto se conservan los resultados de servicios, PID y foco. Revisar manualmente resultados funcionales. Solo transcribir campos revisados de summary.json a documentación. C26D persistente detiene la vía activa. No inferir permisos USB ni compatibilidad.
 
 ## Auditoría de solo lectura
 
@@ -43,6 +43,35 @@ Rutas relativas a GH3-NS. A corresponde a gh3-ns/out/automation. Sin importar c�
 | gh3-ns-launcher/tests/switch/inventory.cpp y tools/compare.py bajo gh3-ns-launcher | libnx y Python. Inventario SHA-256 a log nxlink y comparación de registros completos. Su alcance excede el necesario | Adaptable como comparación acotada |
 | gh3-ns-launcher/tests/switch/backup.cpp | Prueba de fallo, cancelación y restauración, con escrituras de prueba | Referencia conceptual |
 
-Ningún componente se reutiliza literalmente. nxlink permite carga y ejecución según el flujo de GH3. No acredita por sí solo la integridad previa al arranque ni el contexto applet para USB. Arranque local desde hbmenu.
+Ningún componente se reutiliza literalmente. nxlink permite carga y ejecución según el flujo de GH3. No acredita por sí solo la integridad previa al arranque ni el contexto applet para USB. Para USB conservar el procedimiento anterior. No repetir la prueba.
 
 CI diferida. En un runner aislado se podrán usar unittest para automatización y trazas con PYTHONPATH=scripts:experiments/switch-feasibility, validación de manifiesto, análisis estático y posteriormente doble compilación con SDK fijado. No subir fixtures, credenciales ni conectar runners a la Switch.
+
+## Flujo preferente para HDLS y contexto
+
+Usar `scripts/phase03 console ACCIÓN --safe`. El indicador confirma supervisión, red privada de confianza, juegos cerrados, emuMMC, modo applet y G923 desconectado. Mantener el foco y espacio libre para copias. No reenviar puertos. El cliente TCP de la prueba USB se integró en console.py. screen.swift usa Vision con swiftc del Mac y se compila en .local. Las imágenes y eventos quedan privados. No usar simultáneamente dos operadores o dos ejecuciones.
+
+En .local/switch.json conservar host y port (FTP 5000), remote y evidence. Añadir t16c_port (6000), netloader_port (28280 fijo), nxlink (/opt/devkitpro/tools/bin/nxlink), nxlink_timeout (60), nxlink_retries (5) y ftpd (.local/ftpd-classic.nro). timeout y retries controlan conexiones. El paquete instalado es switch-tools 1.13.1-1. nxlink --help confirma --address, --retries y --path, sin opción de versión independiente.
+
+| Acción | Comprobación y efecto |
+|---|---|
+| status | Solo lectura. getVersion, pixelPeek y OCR |
+| ready | Desde hbmenu applet pulsa Y y espera NetLoader con IP y puerto. Puede salir del menú principal de DBI y abrir Álbum si está seleccionado |
+| hdls | Incluye ready. Comprueba hash local y lanza. Espera la pantalla inicial. Pulsar L físico antes de attach para coexistencia |
+| attach | X desde HDLS. Confirmar neutral, pulsar L físico. Ventana de 30 segundos |
+| sequence | Y solo en neutral. Mantener foco. Tras Cleanup, L físico en ocho segundos. Si la limpieza no se confirma detener ensayos y aplicar recuperación de la consola |
+| application-context | Tras revisar cierre HDLS, lanza revisión con guarda HOS |
+| snapshot | X, confirma la segunda muestra y finaliza con PLUS |
+| export | Espera cierre, X, verifica Saved y ruta, PLUS y hbmenu |
+| retrieve | Lanza FTPD, recupera el log de la sesión activa, analiza y cierra FTPD con PLUS. Confirma hbmenu |
+
+No avanzar tras ERROR. Consultar status antes de recuperar. Nunca reintentar pulsaciones a ciegas. UNKNOWN no permite acciones. Una sesión registra NRO_TRANSFERRING, salida de nxlink y TEST_RUNNING por pantalla. El estado TEST_COMPLETED permite exportar. FTPD_RUNNING exige indicios de pantalla y la recolección exige una conexión FTP funcional. EVIDENCE_COLLECTED requiere dos lecturas concordantes, identidad y cierre de traza. El veredicto del comando no sustituye la revisión funcional del log.
+
+El OCR puede confundir dígitos. Se contrasta el nombre contra la SD y el tick interno. Una única traza nueva con hasta dos dígitos distintos de igual longitud se conserva con la discrepancia anotada. Ante ambigüedad detenerse. Revisar session.json y no iniciar otro ensayo antes de recuperar el anterior. nxlink ejecuta antes de la lectura de retorno. El manifiesto privado registra nombres sw-<prueba>-<UUID>.nro bajo el directorio autorizado. Los binarios temporales quedan allí. El rollback de deploy no elimina estas copias. Los ensayos actuales no autorizan el relanzamiento USB ni binarios arbitrarios.
+
+### Referencias revisadas en A
+
+* run_p9_hw_suite.py 144–173 y run_p9_combined4.py alrededor de 173 comprueban NetLoader por pantalla, usan nxlink y esperan FTP. El primero sale con PLUS. Se añade confirmación posterior y se evita navegar el carrusel.
+* study_runner.py 430–454 verifica el hash, limita el tiempo y dirige --path. No se incorporaron el takeover ni rutas del juego.
+* tools/switch_hardware.py 368–388 comprueba tamaño y descarga temporal con curl. Se conserva ftplib de sys-wheel con modo pasivo, tamaño y hash.
+* bins/ftpd-classic.nro coincide con el [activo oficial v3.2.1](https://github.com/mtheall/ftpd/releases/tag/v3.2.1), NACP 3.2.1-2, 531599 bytes, SHA-256 e915ad08719b2740a4d2708a7224e402f70647a15ee57129590b8fb66138cd0d. [Licencia GPL-3.0](https://api.github.com/repos/mtheall/ftpd/license?ref=v3.2.1). Uso privado independiente. Sin redistribución, descarga automática ni binarios en Git. Para otro equipo proporcionar localmente ese activo verificado.
