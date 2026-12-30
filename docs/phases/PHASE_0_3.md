@@ -1,6 +1,6 @@
 # Phase 0.3 — Nintendo Switch technical feasibility
 
-**DEFER.** The owner authorized Phase 0.3 with a fixed target and independent USB, HDLS, application and lifecycle investigation. The current evidence is the macOS baseline, source review, reproducible Switch cross-builds and host simulation. Physical traces now cover USB visibility, HDLS and the no-game applet baseline. See the dated checkpoints below.
+**DEFER.** The owner authorized Phase 0.3 with a fixed target and independent USB, HDLS, application and lifecycle investigation. The current evidence is the macOS baseline, source review, reproducible Switch cross-builds and host simulation. Physical traces now cover USB visibility, HDLS and application presence across a supervised game lifecycle. See the dated checkpoints below.
 
 ## Target and preflight
 
@@ -27,7 +27,7 @@ Atmosphère 1.11.2 documents basic HOS 22.5.0 support. Installed headers and cor
 PoC | State and next evidence
 ---|---
 A USB discovery | `usb-discovery.nro` inventory only. Opens usb:hs, records all Logitech visibility, exact C26D/C26E availability, acquired view and events. Uses bounded observation and logs timestamped descriptors and result codes. Successful initialization and baseline must precede docking.
-B Physical capture | Pending descriptor evidence. C26E plus one identified, available input interface permits a separate read-only capture build. C26D persistence stops this route. Another Logitech PID or unexplained absence requires identity review. Compare actual transport bytes to macOS fixtures before decoding or mapping.
+B Physical capture | C26D descriptors recorded. C26E plus one identified, available input interface permits a separate read-only capture build. C26D persistence stops this route. Another Logitech PID or unexplained absence requires identity review. Compare actual transport bytes to macOS fixtures before decoding or mapping.
 C Virtual controller | `hdls.nro` independent synthetic test. Dedicated FullKey3 Bluetooth-style handle, bounded deliberate sequence, neutral and detach, session release. Npad observations distinguish publish acceptance, controller slot and physical coexistence. No USB module is linked.
 D Integration and Mario Kart | Both independent paths require successful evidence. The provisional mapping is left X, A accelerator threshold, B brake threshold and diagnostic digital paddles. Preserve clutch internally. Require stale, invalid or missing input to neutralize before testing a local race.
 E Application and resources | `application-context.nro` checks PM permissions, application PID and Program ID, NRO-local applet focus/resume events and a PID recheck. All three probes include before/after process memory-accounting samples. Production budgets require measurements in the relevant resident context.
@@ -36,11 +36,11 @@ The [operator runbook](../../experiments/switch-feasibility/README.md) contains 
 
 ### USB acquisition and lifecycle
 
-The Mac observed 046D:C26D → absence → 046D:C26E in both trials. The Switch identity, transition, interfaces, endpoints, acquisitions and physical reports are currently unknown. The inventory probe records bus and device IDs, service IDs, declared configurations, interface class triples and endpoint fields. Queries provide sequential snapshots and can miss transients. Compare with a same-port repeat after first-run review. [Mac evidence](PHASE_0_2.md)
+The Mac observed 046D:C26D → absence → 046D:C26E in both trials. The dock showed persistent C26D. Acquisition and physical input remain untested. The inventory probe records bus and device IDs, service IDs, declared configurations, interface class triples and endpoint fields. Queries provide sequential snapshots and can miss transients. See the [C26D readiness review](../research/G923_PROTOCOL.md#c26d-readiness--phase-03-static-review-only) for the separately gated proposal. [Mac evidence](PHASE_0_2.md)
 
 The conditional capture uses an exact C26E candidate chosen from the Switch trace, current interface revalidation and one interrupt IN endpoint. `usbHsIfOpenUsbEp` opens the descriptor's endpoint and direction. Use one outstanding async transfer with 0x1000-aligned storage sized for the real endpoint and a distinct request ID. Check result, transfer ID, actual size and session identity before accepting bytes. A local wait timeout establishes only that the application deadline elapsed. Treat any later matching transfer report separately. On timeout or removal invalidate the generation, stop submitting and keep transfer storage intact while resolving outstanding ownership. On modern HOS `usbHsEpClose` sends the endpoint Close command and discards its result before releasing the local object. This public wrapper cannot supply evidence of acknowledged cancellation. Verify bounded disconnect, close and subsequent availability on the target before reusing that design. Synchronous IPC stalls and service-side cleanup remain open. [libnx USB wrappers](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/source/services/usbhs.c) · [USB host interface](https://switchbrew.org/wiki/USB_services#IClientEpSession)
 
-If C26D persists while input via C26E remains unavailable, alternatives for separate approval are limited to passive host comparison of enumeration behavior and a safety review of the precise request implicated by that comparison. Any mode change or initialization write requires explicit authorization. Do not infer that an NRO service denial applies to a resident module. A resident module is a separate test only if needed. Its installation requires an exact inventory, unique ID, minimal NPDM, file list and rollback submitted for owner approval.
+The IN-only proposal is unapproved. Passive host comparison and a safety review of any implicated request remain alternatives. Any mode change or initialization write requires explicit authorization. Do not infer that an NRO service denial applies to a resident module. A resident module is a separate test only if needed. Its installation requires an exact inventory, unique ID, minimal NPDM, file list and rollback submitted for owner approval.
 
 ### Input comparison
 
@@ -81,10 +81,10 @@ HDLS access | PASS | Applet service, attach, state and cleanup verified
 Virtual controller | PASS | One new FullKey slot, 11 witnessed states, slot restored in applet
 End-to-end integration | PENDING | Both independent paths must first pass
 Game smoke test | DEFERRED | Integrated input and neutralization must pass
-Application detection | PENDING | No-game baseline recorded, positive PID and independent foreground evidence pending
+Application detection | CONDITIONAL PASS | Identity and closure verified, independent focus signal pending
 Resource characterization | CONDITIONAL PASS | Static artifacts measured, runtime CPU, memory and latency pending
 Lifecycle | CONDITIONAL PASS | Timeout and sequence cleanup verified, sleep and focus loss pending
-Coexistence | CONDITIONAL PASS | Joy-Con L across neutral hold only, Pro Controller not tested
+Coexistence | CONDITIONAL PASS | Joy-Con slot stable throughout sequence, Pro Controller unavailable
 Data integrity | PENDING | Phase 0.2 hashes pass, protected console files and final rollback unverified
 Automated regression | CONDITIONAL PASS | Host baseline and HDLS session checks pass, conditional integration checks still pending
 Safety compliance | CONDITIONAL PASS | Supervised applet trials only, no wheel writes
@@ -117,3 +117,20 @@ G923 disconnected, games closed, applet hbmenu. Same approved NROs. T16C 2.5 obs
 * Application context. HOS 22.5.0, applet type 2. All three PM service initializations returned zero. Both start and operator samples showed own_focus=1, APP_PID rc=0x0000020f and pid=0. No Program ID lookup or PID recheck ran. Baseline collection PASS. Positive application identification and foreground discrimination remain PENDING.
 
 USB remains gated at C26D. No new USB trial, active initialization, mode change or Phase 0.4 work.
+
+## Supervised context and Joy-Con follow-up — 2026-12-30 UTC
+
+Original no-game trace reused. Same approved applet NROs on HOS 22.5.0, G923 disconnected. External observations are single T16C getTitleID calls paired with private screen evidence, not process samples. The owner chose the profile. Mario Kart 8 Deluxe stayed at the title screen. No gameplay or settings actions.
+
+Observed state | External title | In-applet PM evidence
+---|---|---
+Prior no-game baseline | Not sampled | PID 0, rc 0x20F twice
+Open, title visible | 0100152000022000 | NRO not running
+HOME, Continue available | Same | NRO not running
+Album applet over suspended game | Same | PID 154, both services returned 0100152000022000 twice
+Return to title screen | Same | NRO not running
+HOME after close, Start available | Empty | Subsequent applet PID 0, rc 0x20F twice
+
+At startup and operator snapshot, pm:dmnt supplied the PID, pm:dmnt and pm:info agreed on Program ID, and both PID rechecks matched with rc 0. All three services including pm:shell initialized successfully in both new runs. No lookup after a failed PID query. Applet type 2, own_focus=1 throughout sampled contexts. No focus/resume callbacks recorded. No shared process events consumed. No polling loop. Presence PASS. Foreground classification from title or PID alone FAIL. Screen evidence is a test oracle only. See ADR-009 for the next gate.
+
+The missing HDLS coexistence case was exercised once. Initial indices 0 and 1 persisted, Joy-Con style 0x04 on index 1, new FullKey on index 2. L marks before, during neutral and after cleanup. The running loop checked slot styles during all 11 witnessed states, without logging physical button transitions during pulses. Final neutral, exit neutral, detach and slot restoration verified. Reuse the earlier timeout evidence. Joy-Con coexistence PASS for this applet, Pro Controller PENDING. No synthetic game input.

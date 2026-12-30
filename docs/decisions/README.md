@@ -66,12 +66,16 @@ The [phase log](../phases/PHASE_0_3.md) records reproducible builds, source revi
 ADR | Evidence and provisional implication | Required discriminator
 ---|---|---
 ADR-001 | Original C probes compile against installed libnx using its published APIs. This gives an independent experimental baseline. | Compare resident lifecycle and footprint before selecting production lineage.
-ADR-004 | Phase 0.2 C26D then C26E remains host evidence. Discovery is filtered to observe the two known IDs and inventory other Logitech PIDs passively. | Record initial and final dock identities and compare C26E USB bytes to the independent Mac labels.
-ADR-006 | The discovery ELF links query and event wrappers only. The SDK exposes async IN submission and whole-endpoint close. | Measure handle availability, acquisition and release, including late completion and observed close after disconnect.
-ADR-007 | One virtual FullKey handle, neutral and timed pulses with local Npad readback. Host tests exercise failure cleanup order. | Verify effective permissions, acceptance, neutralization, release and coexistence on the console.
-ADR-009 | Source review identifies the shared, consumptive PM event path. The experiment uses own-app context events with bounded identity requests. | Identify and verify a non-consumptive foreground witness that can cover HOME and applets.
+ADR-004 | Dock C26D persisted, Mac re-enumerated to C26E. | Keep distinct decoders and unknown startup ownership. See [protocol review](../research/G923_PROTOCOL.md#c26d-readiness--phase-03-static-review-only).
+ADR-006 | Discovery confirmed IF0 interrupt IN 81. No claim. | Resolve page-sized submission and pending transfer ownership before execution approval.
+ADR-007 | HDLS neutral, 11 witnesses and detach verified in applet. | Keep separate resident and lifecycle gates.
+ADR-009 | PM identifies a suspended game. External title is unchanged across HOME. | Require an independent foreground witness. Unknown focus must inhibit publication.
 ADR-012 | Separate NROs isolate USB from HDLS. Discovery bounds its event wait. USB endpoint and HDLS IPC remain synchronous at their dispatch boundaries. | Verify cleanup progress on a real deadline, focus loss and removal before selecting the concurrency design.
 ADR-013 | Baseline ELF/NRO sizes are recorded with buffers and instrumentation identified. | Measure accounting, CPU, allocations and transfer-to-publication latency under the correct context and compare to A/B baseline.
 ADR-014 | HOS 22.5.0 is documented by Atmosphère and installed headers compile the candidate API paths. | Validate actual HOS, Atmosphère and launcher mode on the reference emuMMC before widening the firmware matrix.
 ADR-015 | Source and linked USB calls enforce discovery-only behavior. Physical power cutoff and autonomous calibration observation remain part of the operator procedure. | Preserve dock attach records. Review any C26D-mode investigation before requesting a separate control-operation approval.
-ADR-016 | Discovery makes zero claims. HDLS owns one handle and checks for an independent slot before pulsing. No resident ID selected. | Verify slot stability with physical pads and check the installed sysmodule inventory if a resident experiment becomes necessary.
+ADR-016 | Joy-Con slot survived the full sequence and original slots returned. | Pro Controller and resident coexistence remain open.
+
+### ADR-009 follow-up proposal, approval required
+
+Build a standalone test application that reports its **own** focus change and resume callbacks with monotonic timestamps, using [libnx applet hooks](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/applet.h#L40-L79). Compare HOME and return against single external screen and title observations. Record delayed callbacks or missing transitions. No input publication, game modification, resident installation or shared PM event consumption. This tests timing on a cooperative target only. A production decision still needs a separately reviewed read-only system foreground signal observable from outside the game. Remain neutral on unknown, stale or contradictory state.
