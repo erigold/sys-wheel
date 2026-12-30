@@ -7,3 +7,5 @@
 - Keep resident work minimal. Measure each runtime change against the [budget](docs/RESOURCE_BUDGET.md).
 - Validate links, IDs and consistency for documentation. For implementation, run applicable [tests](docs/TEST_STRATEGY.md), record evidence and identify skipped checks. Never invent results or infer compatibility.
 - Record tradeoffs in [ADRs](docs/decisions/README.md). Before reuse document origin, revision, license obligations and approval. No copying or vendoring during foundation.
+
+- Follow the [automation guide](docs/AUTOMATION.md) and the physical gate. No active initialization, motor requests or unattended input.
