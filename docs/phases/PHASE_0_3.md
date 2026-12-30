@@ -91,3 +91,7 @@ Safety compliance | CONDITIONAL PASS | Host source and ELF reviewed, supervised 
 Phase 0.4 readiness | DEFERRED | USB path, HDLS and runtime lifecycle evidence required
 
 The global verdict stays **DEFER** until target evidence resolves the independent USB and HDLS paths. Review the [ADR updates](../decisions/README.md#phase-03-experiments) with the physical traces before requesting approval for Phase 0.4.
+
+## Infrastructure checkpoint — 2026-12-30 UTC
+
+The [independent workflow](../AUTOMATION.md) verified all three approved local NROs and replayed 39 fixtures with 39,152 reports. The operator confirmed emuMMC, free space, closed games and disconnected wheel. DBI FTP deployed only the libnx notice and USB discovery to a previously absent directory. The returned files matched the approved bytes and SHA-256. Before and after SHA-256 matched for the GH3 NRO, its TOML, sys-clk configuration and sys-clk executable. The private journal remains local. No remote launch or rollback occurred. This checkpoint establishes transfer integrity only. Physical observations and final recovery remain separate gates.

@@ -11,7 +11,7 @@ Usar macOS, shell POSIX, Python 3.13 estándar, make, clang con sanitizadores, s
 | doctor | Identificar herramientas y paquetes locales |
 | build | make incremental y validación ELF/NRO contra approved.sha256 |
 | reproduce | check.sh realiza doble compilación temporal y comparación ELF/NRO con la sesión privada en la ruta original |
-| test | Regresiones sintéticas y físicas grabadas. FIXTURES apunta al directorio privado con final-session.sha256. El manifiesto público al repo contiene expectativas, sin muestras |
+| test | Regresiones sintéticas y físicas grabadas. FIXTURES apunta al directorio privado con final-session.sha256. El manifiesto versionado contiene expectativas, sin muestras |
 | verify | Comprobar estructura, símbolos y hashes de los tres NRO y del aviso |
 | switch-status | Leer inventario acotado y calcular hashes de retorno |
 | run-phase03 --dry-run | Test, verify y plan de USB sin escritura remota |
