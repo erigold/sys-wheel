@@ -1,0 +1,93 @@
+# Phase 0.3 — Nintendo Switch technical feasibility
+
+**DEFER.** The owner authorized Phase 0.3 with a fixed target and independent USB, HDLS, application and lifecycle investigation. The current evidence is the macOS baseline, source review, reproducible Switch cross-builds and host simulation. Console execution and physical evidence are pending.
+
+## Target and preflight
+
+Observed host is Mac17,3 Apple M5 arm64, macOS 27.3 (26C62). The target reported by the owner is Switch OLED, HOS 22.5.0, Atmosphère 1.12.1, emuMMC, stock clocks, original Xbox/PC G923 with original three pedals and direct dock USB. Mario Kart 8 Deluxe is the smoke-test candidate. Record actual console versions, loader context, attached hardware, running sysmodules and anomalies with the first physical trace. Git repository absent. No packages installed or updated.
+
+Package | Installed revision
+---|---
+devkitPro package manager | pacman 6.0.2-2
+devkitA64 | r30-1
+GCC | 16.1.0-1
+Binutils, ld.bfd and readelf | 2.46.0-1
+newlib | 4.6.0.20260123-4
+devkitA64 rules | 1.1.1-1
+libnx | 4.12.0-1
+switch-tools, elf2nro, nacptool and nxlink | 1.13.1-1
+GNU Make, Python and Apple clang | 3.81, 3.13.2 and 21.0.0 (clang-2100.5.3.3)
+
+Local cross tools are arm64 and invoked from `/opt/devkitpro`. The current NRO builds use the preinstalled libnx runtime and newlib. The approval basis is the owner's express authorization to develop and compile NRO experiments with devkitPro/libnx, for private testing. Independent C was written for the experiments. No driver, example, external implementation, icon or dependency source was imported. Libnx upstream tag v4.12.0 at `7644c9b26099aa2d2145bc72a21ee24190e92085` is the source reference for the installed package. Preserve its ISC copyright and permission text with local artifacts. Publication would require linked-file and runtime notices review, including newlib and GCC runtime licenses. The packagers are host tools. Atmosphère is the target environment and source reference. [libnx tag](https://github.com/switchbrew/libnx/tree/7644c9b26099aa2d2145bc72a21ee24190e92085) · [Libnx notice](../../experiments/switch-feasibility/NOTICE-libnx.txt) · [Source and license audit](../research/REPOSITORY_AUDIT.md)
+
+Atmosphère 1.11.2 documents basic HOS 22.5.0 support. Installed headers and corresponding libnx source expose the candidate USB HS, HDLS and PM calls. Their major-version branches cover the expected API paths at 22.5.0. The effective service access, host context, IPC result and runtime ABI remain physical-test questions. The SDK's argv-only `nxlinkSetup` links without socket calls. Copy through the owner's existing SD workflow. [Atmosphère changelog](https://github.com/Atmosphere-NX/Atmosphere/blob/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/docs/changelog.md) · [libnx USB source](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/source/services/usbhs.c) · [libnx HDLS source](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/source/services/hiddbg.c)
+
+## Probes and test gates
+
+PoC | State and next evidence
+---|---
+A USB discovery | `usb-discovery.nro` inventory only. Opens usb:hs, records all Logitech visibility, exact C26D/C26E availability, acquired view and events. Uses bounded observation and logs timestamped descriptors and result codes. Successful initialization and baseline must precede docking.
+B Physical capture | Pending descriptor evidence. C26E plus one identified, available input interface permits a separate read-only capture build. C26D persistence stops this route. Another Logitech PID or unexplained absence requires identity review. Compare actual transport bytes to macOS fixtures before decoding or mapping.
+C Virtual controller | `hdls.nro` independent synthetic test. Dedicated FullKey3 Bluetooth-style handle, bounded deliberate sequence, neutral and detach, session release. Npad observations distinguish publish acceptance, controller slot and physical coexistence. No USB module is linked.
+D Integration and Mario Kart | Both independent paths require successful evidence. The provisional mapping is left X, A accelerator threshold, B brake threshold and diagnostic digital paddles. Preserve clutch internally. Require stale, invalid or missing input to neutralize before testing a local race.
+E Application and resources | `application-context.nro` checks PM permissions, application PID and Program ID, NRO-local applet focus/resume events and a PID recheck. All three probes include before/after process memory-accounting samples. Production budgets require measurements in the relevant resident context.
+
+The [operator runbook](../../experiments/switch-feasibility/README.md) contains the copy, execution, recovery and export steps. Development and evidence stay in [experiments](../../experiments/switch-feasibility/), [host tests](../../tests/switch-feasibility/) and [private evidence](../../evidence/phase-0.3/).
+
+### USB acquisition and lifecycle
+
+The Mac observed 046D:C26D → absence → 046D:C26E in both trials. The Switch identity, transition, interfaces, endpoints, acquisitions and physical reports are currently unknown. The inventory probe records bus and device IDs, service IDs, declared configurations, interface class triples and endpoint fields. Queries provide sequential snapshots and can miss transients. Compare with a same-port repeat after first-run review. [Mac evidence](PHASE_0_2.md)
+
+The conditional capture uses an exact C26E candidate chosen from the Switch trace, current interface revalidation and one interrupt IN endpoint. `usbHsIfOpenUsbEp` opens the descriptor's endpoint and direction. Use one outstanding async transfer with 0x1000-aligned storage sized for the real endpoint and a distinct request ID. Check result, transfer ID, actual size and session identity before accepting bytes. A local wait timeout establishes only that the application deadline elapsed. Treat any later matching transfer report separately. On timeout or removal invalidate the generation, stop submitting and keep transfer storage intact while resolving outstanding ownership. On modern HOS `usbHsEpClose` sends the endpoint Close command and discards its result before releasing the local object. This public wrapper cannot supply evidence of acknowledged cancellation. Verify bounded disconnect, close and subsequent availability on the target before reusing that design. Synchronous IPC stalls and service-side cleanup remain open. [libnx USB wrappers](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/source/services/usbhs.c) · [USB host interface](https://switchbrew.org/wiki/USB_services#IClientEpSession)
+
+If C26D persists while input via C26E remains unavailable, alternatives for separate approval are limited to passive host comparison of enumeration behavior and a safety review of the precise request implicated by that comparison. Any mode change or initialization write requires explicit authorization. Do not infer that an NRO service denial applies to a resident module. A resident module is a separate test only if needed. Its installation requires an exact inventory, unique ID, minimal NPDM, file list and rollback submitted for owner approval.
+
+### Input comparison
+
+The macOS witnesses are 39 immutable physical fixtures, 39,152 reports and independent actions. The initial comparisons are byte 0 report ID 01, length 11, little-endian steering in bytes 5–6, released/pressed pedal endpoints 255/0 in bytes 7–9, buttons, hat, paddles, combinations and unknown bytes. The Xbox button is byte 2 mask 0x40. Bytes 3–4 and 10 should remain available for direct comparison. Byte 10 was 05 in the approved Mac recordings. USB framing may differ from IOKit callbacks. Preserve mismatches and original fixture data. Steering 19,912–46,990 represents partial travel. T03 callback intervals median 1.999 ms, p95 4.002 ms and p99 16.003 ms measure host callbacks only. Mac sessions were sometimes silent at rest. The Switch should separately characterize silence at rest and with a held pedal before choosing a staleness deadline. Full normal travel requires a separately confirmed safe trial if needed. [Fixture manifest](../../tests/fixtures/g923-xbox/manifest.json) · [Independent replay verifier](../../tests/characterization/verify_fixtures.py)
+
+### Application detection
+
+`pmdmntGetApplicationProcessId` returns a process identity. The PM Program ID functions identify that process. The NRO records its own AppletType and focus independently on applet events or operator marks. An application PID can coexist with HOME, an applet or a title-hosted NRO. Self notifications cannot establish a different application's foreground state. A background callback can arrive after resume. The pinned Atmosphère implementation exposes one autoclearing process event and consumes shared lifecycle flags on `GetProcessEventInfo`. The NRO tests only whether it can open pm:shell. Avoid subscribing to or draining shared PM notifications. Look for an authorized, non-consumptive foreground signal before selecting a resident design. Otherwise FR-06 stays open. [PM event handle and delivery](https://github.com/Atmosphere-NX/Atmosphere/blob/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/stratosphere/pm/source/impl/pm_process_tracker.cpp#L183-L191) · [PM process flags](https://github.com/Atmosphere-NX/Atmosphere/blob/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/stratosphere/pm/source/impl/pm_process_manager.cpp#L293-L348)
+
+### Resources
+
+Probe | NRO bytes | ELF text bytes | ELF data bytes | ELF bss bytes
+---|---:|---:|---:|---:
+USB discovery | 237,624 | 197,275 | 15,016 | 223,872
+HDLS | 237,624 | 197,714 | 15,216 | 125,968
+Application context | 233,528 | 193,001 | 14,952 | 117,840
+
+Fixed experiment costs include libnx startup, console and a 96 KiB in-memory evidence buffer per NRO. Discovery adds bounded descriptor snapshots. HDLS adds 4 KiB transfer memory. Trace volume and polling vary with observed state. The clang host sanitizer test does not measure Switch costs. Linker maps and compiler stack-usage files describe the build, while applet heap, system accounting, threads, handles and CPU need runtime evidence. `UsedMemorySize` is a process-accounting metric. The HDLS log times synchronous publish calls only. Capture-to-publication latency, report frequency and loss require physical and integrated capture. No periodic SD logging. Production allocation counts and instrumentation overhead are open. Retain ≤1/2 MiB RAM, 0.1% detached ceiling, 0.5%/1% active CPU per core, ≤1/2 ms internal latency, zero normal allocations and zero periodic writes. [Budget](../RESOURCE_BUDGET.md)
+
+## Integrity and automated validation
+
+The Phase 0.2 fixture manifest SHA-256 was `032392dae57989e70b3b84e74b1830a4fead517688206a8905198ef36da4be2d` before changes. Replay validates each capture's recorded SHA-256 and independently labeled expectations. The 39 fixtures, 39,152 reports and 11 synthetic tests passed before implementation. Double replay output matched. The final-session digest list also passed. The [private verification log](../../evidence/phase-0.3/host-verification.txt) contains the post-change runs, build comparisons, 11 simulated HDLS lifecycle scenarios and four trace-analysis cases. Integration-specific sizing, normalization, saturation, threshold, stale-input and USB fault tests remain gated by the capture and integration paths. The simulated cases cover HDLS init, work-buffer attach, device attach, publication and ordered cleanup failures.
+
+The intended console footprint is the new `/switch/sys-wheel-phase03/` directory, the explicitly copied NROs and libnx notice, and explicit per-trial log files. The owner will confirm free space, copied artifact digests, emuMMC operation, normal controller behavior, exact additions and rollback. Preservation of protected console files needs an on-console or SD-side inventory. This workspace has no evidence of a console file modification made by the assistant, experimental resident activation, force requests, wheel output/feature reports, USB mode change or firmware modification.
+
+## Independent verdicts
+
+Evaluation | Verdict | Evidence or blocker
+---|---|---
+Toolchain | PASS | Reproducible AArch64 ELF and NRO builds, local package inventory
+USB discovery | PENDING | Reviewed inventory NRO built, dock trace needed
+USB mode | PENDING | Switch C26D/C26E observations needed
+USB descriptors | PENDING | Dock interface and endpoint records needed
+USB acquisition | PENDING | Confirm suitable available C26E interface first
+Physical input | PENDING | IN capture on Switch needed
+Cross-platform consistency | PENDING | Switch bytes and operator labels needed
+HDLS access | PENDING | `hid:dbg` init, work-buffer attach and state result needed
+Virtual controller | PENDING | Npad slot, state readback and removal needed
+End-to-end integration | PENDING | Both independent paths must first pass
+Game smoke test | DEFERRED | Integrated input and neutralization must pass
+Application detection | PENDING | PM access, applet events and independent foreground evidence needed
+Resource characterization | CONDITIONAL PASS | Static artifacts measured, runtime CPU, memory and latency pending
+Lifecycle | PENDING | Simulated HDLS cleanup checked, console recovery pending
+Coexistence | PENDING | Joy-Con, Pro Controller and installed modules need target observations
+Data integrity | PENDING | Phase 0.2 hashes pass, protected console files and final rollback unverified
+Automated regression | CONDITIONAL PASS | Host baseline and HDLS session checks pass, conditional integration checks still pending
+Safety compliance | CONDITIONAL PASS | Host source and ELF reviewed, supervised physical run pending
+Phase 0.4 readiness | DEFERRED | USB path, HDLS and runtime lifecycle evidence required
+
+The global verdict stays **DEFER** until target evidence resolves the independent USB and HDLS paths. Review the [ADR updates](../decisions/README.md#phase-03-experiments) with the physical traces before requesting approval for Phase 0.4.

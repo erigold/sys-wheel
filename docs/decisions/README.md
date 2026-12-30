@@ -58,3 +58,20 @@ ADR 017 | S slot uncertainty and per-handler costs. Keep one wheel | Quantify is
 - 015: The operator observed automatic startup rotation and steering resistance without tool-issued output. Mechanical or firmware origin of the resistance was not established.
 
 002 retains the experimental C/Python distinction. 013 retains the existing Switch budget without extrapolating host observations. 001 and other decisions stay open. No status changes.
+
+## Phase 0.3 experiments
+
+The [phase log](../phases/PHASE_0_3.md) records reproducible builds, source review and host simulation. The experiment provides the following evidence for later decisions. Existing ADR states remain in effect.
+
+ADR | Evidence and provisional implication | Required discriminator
+---|---|---
+ADR-001 | Original C probes compile against installed libnx using its published APIs. This gives an independent experimental baseline. | Compare resident lifecycle and footprint before selecting production lineage.
+ADR-004 | Phase 0.2 C26D then C26E remains host evidence. Discovery is filtered to observe the two known IDs and inventory other Logitech PIDs passively. | Record initial and final dock identities and compare C26E USB bytes to the independent Mac labels.
+ADR-006 | The discovery ELF links query and event wrappers only. The SDK exposes async IN submission and whole-endpoint close. | Measure handle availability, acquisition and release, including late completion and observed close after disconnect.
+ADR-007 | One virtual FullKey handle, neutral and timed pulses with local Npad readback. Host tests exercise failure cleanup order. | Verify effective permissions, acceptance, neutralization, release and coexistence on the console.
+ADR-009 | Source review identifies the shared, consumptive PM event path. The experiment uses own-app context events with bounded identity requests. | Identify and verify a non-consumptive foreground witness that can cover HOME and applets.
+ADR-012 | Separate NROs isolate USB from HDLS. Discovery bounds its event wait. USB endpoint and HDLS IPC remain synchronous at their dispatch boundaries. | Verify cleanup progress on a real deadline, focus loss and removal before selecting the concurrency design.
+ADR-013 | Baseline ELF/NRO sizes are recorded with buffers and instrumentation identified. | Measure accounting, CPU, allocations and transfer-to-publication latency under the correct context and compare to A/B baseline.
+ADR-014 | HOS 22.5.0 is documented by Atmosphère and installed headers compile the candidate API paths. | Validate actual HOS, Atmosphère and launcher mode on the reference emuMMC before widening the firmware matrix.
+ADR-015 | Source and linked USB calls enforce discovery-only behavior. Physical power cutoff and autonomous calibration observation remain part of the operator procedure. | Preserve dock attach records. Review any C26D-mode investigation before requesting a separate control-operation approval.
+ADR-016 | Discovery makes zero claims. HDLS owns one handle and checks for an independent slot before pulsing. No resident ID selected. | Verify slot stability with physical pads and check the installed sysmodule inventory if a resident experiment becomes necessary.
