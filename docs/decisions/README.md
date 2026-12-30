@@ -1,0 +1,60 @@
+# Open architecture decision records
+
+Each row is one ADR. Context identifies the question. Alternatives pair benefits (+) with drawbacks (−). Costs are hypotheses. Record evidence, rationale, date and supersession on resolution. States are PROPOSED, ACCEPTED, REJECTED or DEFERRED. None selected.
+
+ADR / context | Alternatives and tradeoffs | Resource impact | Risk | Required evidence | State
+---|---|---|---|---|---
+001 Code base | sys-con fork +existing structure −coupling / independent +control −effort | inherited footprint vs measured minimum | license conflict | lineage, obligations, baseline | PROPOSED
+002 Language | C +explicit layout −manual cleanup / C++ +RAII −runtime scrutiny / mixed +interop −ABI work | code size and heap | lifetime errors | matched builds and fault tests | PROPOSED
+003 License | permissive +reuse −limited reciprocity / copyleft +sharing −distribution constraints | no direct runtime cost | incompatible terms | dependency and distribution review | PROPOSED
+004 Xbox protocol | standard reports +simpler −possible gaps / vendor or mixed +coverage −state complexity | buffers and transactions | wrong variant or unsafe writes | descriptors and labeled cold-start traces | PROPOSED
+005 Host USB | HIDAPI +simple −scope / libusb +transfer control −claim issues / IOKit +native −portability | host buffers and copies | OS ownership | access and cancellation trials | PROPOSED
+006 Switch USB | usbHs wrapper +reuse −API limits / direct service +control −maintenance | handles and transfer memory | denied claim | dock transfer and release traces | PROPOSED
+007 Virtual input | supported service path +isolation −permissions / existing integration +precedent −coupling | slots and publication cost | stuck input | physical recognition and withdrawal | PROPOSED
+008 Rumble | routed events +timing −access / omit +safe −lost feature | queue and wakeups | wrong controller | attributed on/off traces | DEFERRED
+009 Title | notifications +low idle −missed events / bounded query +recheck −delay | IPC frequency | stale profile | foreground, menu and exit logs | PROPOSED
+010 Profiles | TOML/JSON +tooling −parser / INI/subset +small −grammar / compiled +bounded −editor | peak parse memory | corruption | migration, fuzz and peak measurements | PROPOSED
+011 IPC | request/reply +simple −copies / shared snapshots +throughput −synchronization | sessions vs pages | stale clients | death and version mismatch tests | PROPOSED
+012 Concurrency | event loop +small −blocking / workers +isolation −races | stacks and switches | watchdog starvation | worst-case stalled I/O trace | PROPOSED
+013 Budget | fixed envelope +predictable −rigid / measured tiers +adaptable −matrix | RAM and CPU headroom | hidden peaks | repeated A/B data | PROPOSED
+014 Minimum firmware | reference only +testable −narrow / wider range +reach −validation cost | compatibility paths | service drift | physical version matrix | DEFERRED
+015 Force safety | disabled +lowest risk −no effects / independently bounded +feedback −qualification | timers and supervision | persistent torque | verified loss and cutoff behavior | PROPOSED
+016 Coexistence | refuse conflicts +simple −availability / coordinated release +sharing −complexity | handles and IPC | double claim | load order and crash matrix | PROPOSED
+017 Multiple wheels | single +bounded −one player / fixed pool +concurrency −contention | per-device buffers and slots | cross-routing | simultaneous load and unplug isolation | DEFERRED
+
+## Phase 0.1 review
+
+Read each row with the original alternatives, costs, risks and required evidence above. No option formally eliminated, no status change. “Exclude” below applies to the next experiment only. Evidence keys refer to [repositories](../research/REPOSITORY_AUDIT.md) (R), [protocol](../research/G923_PROTOCOL.md) (G), [sys-con](../research/SYSCON_COMPARISON.md) (C), [Switch](../research/SWITCH_FEASIBILITY.md) (S) and [Mac plan](../research/MACOS_CHARACTERIZATION_PLAN.md) (M).
+
+Record | Evidence and preliminary recommendation | Uncertainty and next discriminator
+---|---|---
+ADR 001 | C shows inherited workers and optional MITM. Probe independent path first | Compare extraction maintenance, rights and A/B cost
+ADR 002 | C uses C++ over C APIs. Keep C-compatible records | Compare compiler output, cleanup and stack peaks
+ADR 003 | R contains mixed grants. Exclude unknown-rights imports | Resolve notices, linkage and distribution scope
+ADR 004 | G separates boot and PC mode. Exclude fixed-PID assumptions | M timed identity and input traces
+ADR 005 | G shared HID on M4. Prefer native passive inventory | M5 visibility and callback fidelity vs HIDAPI
+ADR 006 | S exposes async endpoints and blocking control. Probe usbHs | Prove cancellation, owner release and alignment costs
+ADR 007 | C/S HDLS precedent. Probe FullKey without MITM | Verify slots, latency and title acceptance
+ADR 008 | C shows readback and interception. Keep disabled | Attribute signals and measure interception cost
+ADR 009 | S offers PID lookup without focus proof. Prefer safe event reconciliation | Measure missed transitions and IPC rate
+ADR 010 | C has INI reload. Keep parsing off gameplay path | Compare bounded formats and recovery with same profiles
+ADR 011 | C control worker costs stack. Start with bounded snapshots | Check client death, transfer size and session limits
+ADR 012 | C/S show timed waits and blocking calls. Isolate blocking operations | Stress cancellation and watchdog scheduling
+ADR 013 | S dynamic pools, C static heaps. Retain targets | Measure process and external peaks separately
+ADR 014 | S records basic 22.5 support. Limit probes to reference | Additional versions require separate matrix
+ADR 015 | G/M calibration and infinite slots. Exclude powered effects | Require independent loss safety and expiry evidence
+ADR 016 | C shared program ID and broad grants. Refuse conflicts | Verify unique identity, permissions and load orders
+ADR 017 | S slot uncertainty and per-handler costs. Keep one wheel | Quantify isolated failure and aggregate usage later
+
+## Phase 0.2 preflight
+
+[Host evidence](../phases/PHASE_0_2.md) supports C and Python for the experimental tool (002) and native IOHID compilation and absence handling (005). A single run loop plus local timer supports preflight only (012). FFB 0 describes software requests (015), not firmware behavior. No production choice, protocol conclusion, resource extrapolation or ADR status change.
+
+### Phase 0.2 physical results
+
+- 004: Two attachments showed C26D then C26E through the Mac's USB hub. ID 01 and 11-byte layout now have local evidence. The transition initiator, C26D protocol and USB endpoint details remain open.
+- 005: Native shared IOKit read worked on the M5, including fresh open after removal and reconnection. Hardware callbacks varied with the action. Post-removal close returned kIOReturnBadArgument.
+- 012: One native run loop sufficed for experimental HID. Use later Switch evidence to select the resource and cancellation model.
+- 015: The operator observed automatic startup rotation and steering resistance without tool-issued output. Mechanical or firmware origin of the resistance was not established.
+
+002 retains the experimental C/Python distinction. 013 retains the existing Switch budget without extrapolating host observations. 001 and other decisions stay open. No status changes.

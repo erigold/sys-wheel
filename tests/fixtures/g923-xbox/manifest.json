@@ -1,0 +1,354 @@
+{
+  "source": "evidence/phase-0.2/20261230T002755Z",
+  "origin": "hardware",
+  "distribution": "private",
+  "expectation_basis": "Operator labels and Phase 0.1 byte hypotheses. Numeric thresholds are regression tolerances, not calibration.",
+  "cases": [
+    {
+      "run": "T02",
+      "action": "Centered wheel, all controls released",
+      "final_neutral": true
+    },
+    {
+      "run": "T03",
+      "action": "Small controlled left excursion and return",
+      "steering_sign": -1,
+      "final_neutral": true
+    },
+    {
+      "run": "T04",
+      "action": "Small controlled right excursion and return",
+      "steering_sign": 1,
+      "final_neutral": true
+    },
+    {
+      "run": "T06",
+      "action": "Two isolated accelerator sweeps and complete release",
+      "pedal_offsets": [
+        7
+      ],
+      "minimum_travel": 100,
+      "final_neutral": true
+    },
+    {
+      "run": "T07",
+      "action": "Two isolated brake sweeps and complete release",
+      "pedal_offsets": [
+        8
+      ],
+      "minimum_travel": 100,
+      "final_neutral": true
+    },
+    {
+      "run": "T08",
+      "action": "Two isolated clutch sweeps and complete release",
+      "pedal_offsets": [
+        9
+      ],
+      "minimum_travel": 100,
+      "final_neutral": true
+    },
+    {
+      "run": "T09-retry2",
+      "action": "Operator confirmed overlap and release of the intended pedal combination",
+      "pedal_offsets": [
+        7,
+        8
+      ],
+      "minimum_travel": 16,
+      "final_neutral": true
+    },
+    {
+      "run": "T10-retry",
+      "action": "Operator confirmed overlap and release of the intended pedal combination",
+      "pedal_offsets": [
+        7,
+        9
+      ],
+      "minimum_travel": 16,
+      "final_neutral": true
+    },
+    {
+      "run": "T11",
+      "action": "Operator confirmed overlap and release of the intended pedal combination",
+      "pedal_offsets": [
+        8,
+        9
+      ],
+      "minimum_travel": 16,
+      "final_neutral": true
+    },
+    {
+      "run": "T12",
+      "action": "Operator confirmed overlap and release of the intended pedal combination",
+      "pedal_offsets": [
+        7,
+        8,
+        9
+      ],
+      "minimum_travel": 16,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-A",
+      "action": "Isolated physical A action and return to neutral",
+      "button": [
+        1,
+        16
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-B",
+      "action": "Isolated physical B action and return to neutral",
+      "button": [
+        1,
+        32
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-X",
+      "action": "Isolated physical X action and return to neutral",
+      "button": [
+        1,
+        64
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-Y",
+      "action": "Isolated physical Y action and return to neutral",
+      "button": [
+        1,
+        128
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-Menu",
+      "action": "Isolated physical Menu action and return to neutral",
+      "button": [
+        2,
+        4
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-View",
+      "action": "Isolated physical View action and return to neutral",
+      "button": [
+        2,
+        8
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-RSB",
+      "action": "Isolated physical RSB action and return to neutral",
+      "button": [
+        2,
+        16
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-LSB",
+      "action": "Isolated physical LSB action and return to neutral",
+      "button": [
+        2,
+        32
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-Xbox",
+      "action": "Isolated physical Xbox action and return to neutral",
+      "button": [
+        2,
+        64
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-Plus",
+      "action": "Isolated physical Plus action and return to neutral",
+      "button": [
+        3,
+        64
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-Minus",
+      "action": "Isolated physical Minus action and return to neutral",
+      "button": [
+        3,
+        128
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-DialPress",
+      "action": "Isolated physical DialPress action and return to neutral",
+      "button": [
+        4,
+        4
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-DialCW",
+      "action": "Isolated physical DialCW action and return to neutral",
+      "button": [
+        4,
+        1
+      ],
+      "cycles": 3,
+      "final_neutral": true
+    },
+    {
+      "run": "T13-DialCCW",
+      "action": "Isolated physical DialCCW action and return to neutral",
+      "button": [
+        4,
+        2
+      ],
+      "cycles": 3,
+      "final_neutral": true
+    },
+    {
+      "run": "T14-Up",
+      "action": "Two physical D-pad presses toward Up",
+      "hat": 0,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T14-UpRight-retry",
+      "action": "Two physical D-pad presses toward UpRight",
+      "hat": 1,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T14-Right",
+      "action": "Two physical D-pad presses toward Right",
+      "hat": 2,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T14-DownRight",
+      "action": "Two physical D-pad presses toward DownRight",
+      "hat": 3,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T14-Down-retry",
+      "action": "Two physical D-pad presses toward Down",
+      "hat": 4,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T14-DownLeft",
+      "action": "Two physical D-pad presses toward DownLeft",
+      "hat": 5,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T14-Left",
+      "action": "Two physical D-pad presses toward Left",
+      "hat": 6,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T14-UpLeft",
+      "action": "Two physical D-pad presses toward UpLeft",
+      "hat": 7,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T15-LeftPaddle",
+      "action": "Two presses and releases of left paddle",
+      "button": [
+        2,
+        2
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T16-RightPaddle",
+      "action": "Two presses and releases of right paddle",
+      "button": [
+        2,
+        1
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T17-BothPaddles",
+      "action": "Two presses and releases of both paddles",
+      "button": [
+        2,
+        3
+      ],
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T18-SteeringBrake",
+      "action": "Right steering during brake press, twice",
+      "overlap_with_brake": true,
+      "cycles": 2,
+      "final_neutral": true
+    },
+    {
+      "run": "T19-SteeringBrakeA",
+      "action": "Right steering, brake and A together",
+      "overlap_with_brake": true,
+      "with_a": true,
+      "cycles": 1,
+      "final_neutral": true
+    },
+    {
+      "run": "T19-SteeringBrakeA-retry",
+      "action": "Independent repetition of right steering, brake and A together",
+      "overlap_with_brake": true,
+      "with_a": true,
+      "cycles": 1,
+      "final_neutral": true,
+      "holdout": true
+    },
+    {
+      "run": "T22-NeutralAfterA",
+      "action": "One A tap after reconnect and return to neutral",
+      "button": [
+        1,
+        16
+      ],
+      "cycles": 1,
+      "final_neutral": true,
+      "holdout": true
+    }
+  ]
+}
