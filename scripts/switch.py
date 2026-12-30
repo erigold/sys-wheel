@@ -131,6 +131,12 @@ def session(base, label):
                         errors=[], verdict="PENDING")
 
 
+def c26d_observed(data):
+    return any(kind in ("IF", "OTHER") and fields.get("vid", "").lower() == "046d"
+               and fields.get("pid", "").lower() == "c26d"
+               for _, kind, fields in read_records(data))
+
+
 def analyze(data, name):
     probe, tick = LOG.fullmatch(name).groups()
     rows = list(read_records(data))
@@ -161,7 +167,7 @@ def collect(ftp, base, snapshot, cfg):
             require(sha(data) == snapshot[name], "changed log")
             record["analysis"] = analyze(data, name)
             record["hos"] = record["analysis"]["header"].get("hos", "unknown")
-            record["c26d_observed"] = b"pid=c26d" in data.lower()
+            record["c26d_observed"] = probe == "usb-discovery" and c26d_observed(data)
             require(record["nro_on_sd"] == HASH[probe + ".nro"], "unverified NRO")
             require(record["analysis"]["complete"], "incomplete trace")
             save(folder / "summary.json", dict(test=probe, complete=True,

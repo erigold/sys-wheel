@@ -71,7 +71,7 @@ The intended console footprint is the new `/switch/sys-wheel-phase03/` directory
 Evaluation | Verdict | Evidence or blocker
 ---|---|---
 Toolchain | PASS | Reproducible AArch64 ELF and NRO builds, local package inventory
-USB discovery | PENDING | Reviewed inventory NRO built, dock trace needed
+USB discovery | PENDING | First trace complete, no Logitech visibility or timed attachment confirmation
 USB mode | PENDING | Switch C26D/C26E observations needed
 USB descriptors | PENDING | Dock interface and endpoint records needed
 USB acquisition | PENDING | Confirm suitable available C26E interface first
@@ -95,3 +95,9 @@ The global verdict stays **DEFER** until target evidence resolves the independen
 ## Infrastructure checkpoint — 2026-12-30 UTC
 
 The [independent workflow](../AUTOMATION.md) verified all three approved local NROs and replayed 39 fixtures with 39,152 reports. The operator confirmed emuMMC, free space, closed games and disconnected wheel. DBI FTP deployed only the libnx notice and USB discovery to a previously absent directory. The returned files matched the approved bytes and SHA-256. Before and after SHA-256 matched for the GH3 NRO, its TOML, sys-clk configuration and sys-clk executable. The private journal remains local. No remote launch or rollback occurred. This checkpoint establishes transfer integrity only. Physical observations and final recovery remain separate gates.
+
+## USB discovery trial 1 — 2026-12-30 UTC
+
+HOS 22.5.0, Atmosphère flag set, hbmenu applet. USB HS init, both event registrations and both event removals succeeded. Service closed normally. The complete 1,186-byte trace ended at 90.031 s with 1,713 samples, maximum all-query gap 52.849 ms. All four initial views were valid and empty, with no changes, no C26D/C26E events and no operator marks. The operator tried wheel X twice. The probe only handles Switch controller prompts. T16C confirmed the export screen, enabled explicit export and return to hbmenu. DBI readback matched the saved size. Original and analysis remain private.
+
+USB service access and evidence collection PASS. Wheel visibility and mode PENDING. A registered filter does not show a device. Confirm dock attachment timing and calibration before considering another observation. No claim or active initialization.

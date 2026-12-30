@@ -131,3 +131,8 @@ class Workflow(unittest.TestCase):
             s.session(self.base, "a")
             with self.assertRaises(FileExistsError):
                 s.session(self.base, "a")
+
+    def test_filter_registration_is_not_detection(self):
+        data = b"1 REGISTER index=0 pid=c26d rc=0x00000000\n2 EVENT pid=c26d\n"
+        self.assertFalse(s.c26d_observed(data))
+        self.assertTrue(s.c26d_observed(data + b"3 IF row=0 vid=046d pid=c26d\n"))
