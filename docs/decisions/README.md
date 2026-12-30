@@ -67,10 +67,10 @@ ADR | Evidence and provisional implication | Required discriminator
 ---|---|---
 ADR-001 | Original C probes compile against installed libnx using its published APIs. This gives an independent experimental baseline. | Compare resident lifecycle and footprint before selecting production lineage.
 ADR-004 | Dock C26D persisted, Mac re-enumerated to C26E. | Keep distinct decoders and unknown startup ownership. See [protocol review](../research/G923_PROTOCOL.md#c26d-readiness--phase-03-static-review-only).
-ADR-006 | Discovery confirmed IF0 interrupt IN 81. No claim. | Resolve page-sized submission and pending transfer ownership before execution approval.
+ADR-006 | Discovery confirmed IF0 interrupt IN 81. No claim. | NO-GO. Separate 64-byte candidate request from page storage. Require verified buffer release on all paths. [Review](../research/SWITCH_FEASIBILITY.md#c26d-transfer-lifecycle).
 ADR-007 | HDLS neutral, 11 witnesses and detach verified in applet. | Keep separate resident and lifecycle gates.
 ADR-009 | PM identifies a suspended game. External title is unchanged across HOME. | Require an independent foreground witness. Unknown focus must inhibit publication.
-ADR-012 | Separate NROs isolate USB from HDLS. Discovery bounds its event wait. USB endpoint and HDLS IPC remain synchronous at their dispatch boundaries. | Verify cleanup progress on a real deadline, focus loss and removal before selecting the concurrency design.
+ADR-012 | Separate NROs isolate USB from HDLS. Discovery bounds its event wait. USB endpoint and HDLS IPC remain synchronous at their dispatch boundaries. | A bounded local drain can fail. No new submission, cleanup or exit claim on unresolved ownership. Require bounded IPC and teardown evidence before hardware trials.
 ADR-013 | Baseline ELF/NRO sizes are recorded with buffers and instrumentation identified. | Measure accounting, CPU, allocations and transfer-to-publication latency under the correct context and compare to A/B baseline.
 ADR-014 | HOS 22.5.0 is documented by Atmosphère and installed headers compile the candidate API paths. | Validate actual HOS, Atmosphère and launcher mode on the reference emuMMC before widening the firmware matrix.
 ADR-015 | Source and linked USB calls enforce discovery-only behavior. Physical power cutoff and autonomous calibration observation remain part of the operator procedure. | Preserve dock attach records. Review any C26D-mode investigation before requesting a separate control-operation approval.

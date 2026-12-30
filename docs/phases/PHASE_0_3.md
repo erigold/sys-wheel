@@ -74,7 +74,7 @@ Toolchain | PASS | Reproducible AArch64 ELF and NRO builds, local package invent
 USB discovery | PASS | Trial 2 observed attachment and removal
 USB mode | PASS | Identity observed as C26D only, capture gate closed
 USB descriptors | PASS | C26D current interface and endpoints recorded
-USB acquisition | DEFERRED | No C26E interface observed
+USB acquisition | NO-GO | No proven bounded release of a pending C26D request
 Physical input | PENDING | IN capture on Switch needed
 Cross-platform consistency | PENDING | Switch bytes and operator labels needed
 HDLS access | PASS | Applet service, attach, state and cleanup verified
@@ -134,3 +134,9 @@ HOME after close, Start available | Empty | Subsequent applet PID 0, rc 0x20F tw
 At startup and operator snapshot, pm:dmnt supplied the PID, pm:dmnt and pm:info agreed on Program ID, and both PID rechecks matched with rc 0. All three services including pm:shell initialized successfully in both new runs. No lookup after a failed PID query. Applet type 2, own_focus=1 throughout sampled contexts. No focus/resume callbacks recorded. No shared process events consumed. No polling loop. Presence PASS. Foreground classification from title or PID alone FAIL. Screen evidence is a test oracle only. See ADR-009 for the next gate.
 
 The missing HDLS coexistence case was exercised once. Initial indices 0 and 1 persisted, Joy-Con style 0x04 on index 1, new FullKey on index 2. L marks before, during neutral and after cleanup. The running loop checked slot styles during all 11 witnessed states, without logging physical button transitions during pulses. Final neutral, exit neutral, detach and slot restoration verified. Reuse the earlier timeout evidence. Joy-Con coexistence PASS for this applet, Pro Controller PENDING. No synthetic game input.
+
+## USB lifetime gate — host only
+
+**NO-GO for requesting physical IN execution.** [Review and proposed single request](../research/SWITCH_FEASIBILITY.md#c26d-transfer-lifecycle). A successful completion has a report path. An indefinitely silent endpoint, removal or failed report retrieval has no demonstrated bounded release path. Defer acquisition as well. Require a reviewed lifetime guarantee, memory contract and separate owner authorization. Confirm console availability before any use.
+
+15 host-only lifecycle simulations passed within 48 Python tests. Replayed 39 fixtures and 39,152 reports and verified existing artifact hashes. No hardware access, new NRO, USB discovery or HDLS run. Console automation remains unchanged. This gate does not change earlier observations or authorize Phase 0.4.
