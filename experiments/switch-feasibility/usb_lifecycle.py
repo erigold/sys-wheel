@@ -12,6 +12,7 @@ class State(Enum):
     DEVICE_DISCONNECTED = auto()
     CLEANUP = auto()
     CLOSED = auto()
+    OWNER_LOST = auto()
 
 
 class Trial:
@@ -57,6 +58,13 @@ class Trial:
         self.state = State.DEVICE_DISCONNECTED
         self.data = None
 
+    def owner_lost(self):
+        """External observer only. Lose control without inferring DMA retirement."""
+        if self.state in (State.CLOSED, State.OWNER_LOST):
+            raise RuntimeError(self.state.name)
+        self.data = None
+        self.state = State.OWNER_LOST
+
     def wait(self):
         """One wait, optionally followed by one bounded late drain."""
         self.require(State.TRANSFER_PENDING, State.TRANSFER_ERROR, State.DEVICE_DISCONNECTED)
@@ -78,7 +86,12 @@ class Trial:
             return
         row = reports[0]
         if (len(row) != 5 or row[:3] != (self.xfer, self.token, self.size)
-                or row[3] != 0 or not 0 <= row[4] <= self.size):
+                or not 0 <= row[4] <= self.size):
+            return
+        if row[3] != 0:
+            # Counterfactual mock contract only. No Horizon result code assumed.
+            if row[3] == "service-timeout" and self.mock.retired(self.xfer, self.token) is True:
+                self.pending = False
             return
         self.pending = False
         if not late and row[4]:

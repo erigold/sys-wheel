@@ -6,7 +6,7 @@ from usb_lifecycle import State, Trial
 
 class Lifecycle(unittest.TestCase):
     def setUp(self):
-        self.io = Mock(spec_set="acquire open_in post_in wait_ms clear_event reports copy_in close_endpoint close_interface release_page".split())
+        self.io = Mock(spec_set="acquire open_in post_in wait_ms clear_event reports copy_in retired close_endpoint close_interface release_page".split())
         self.io.acquire.return_value = self.io.open_in.return_value = True
         self.io.close_endpoint.return_value = self.io.close_interface.return_value = True
         self.io.post_in.return_value = 0
@@ -169,3 +169,63 @@ class Lifecycle(unittest.TestCase):
             self.t.open()
         self.t.close()
         self.io.close_interface.assert_not_called()
+
+    def test_caller_id_is_opaque(self):
+        for token in (0, 10_000_000_000, (1 << 64) - 1):
+            with self.subTest(token=token):
+                t = Trial(self.io)
+                t.acquire()
+                t.open()
+                t.submit(token)
+                self.io.reports.return_value = [(0, token, 64, 0, 64)]
+                t.wait()
+                self.io.wait_ms.assert_called_with(250)
+                self.assertEqual(t.state, State.TRANSFER_COMPLETED)
+                t.close()
+
+    def test_hypothetical_terminal_service_timeout(self):
+        self.start()
+        self.io.reports.return_value = [(0, 7, 64, "service-timeout", 0)]
+        self.io.retired.return_value = True
+        self.t.wait()
+        self.io.retired.assert_called_once_with(0, 7)
+        self.assertEqual(self.t.state, State.TRANSFER_ERROR)
+        self.io.copy_in.assert_not_called()
+        self.t.close()
+        self.assertEqual(self.t.state, State.CLOSED)
+
+    def test_timeout_status_without_retirement(self):
+        self.start()
+        self.io.reports.return_value = [(0, 7, 64, "service-timeout", 0)]
+        self.io.retired.return_value = False
+        self.t.wait()
+        self.blocked()
+
+    def test_unrelated_timeout_cannot_retire(self):
+        self.start()
+        self.io.reports.return_value = [(0, 8, 64, "service-timeout", 0)]
+        self.io.retired.return_value = True
+        self.t.wait()
+        self.io.retired.assert_not_called()
+        self.blocked()
+
+    def test_owner_lost_while_pending(self):
+        self.start()
+        self.t.owner_lost()
+        self.assertEqual(self.t.state, State.OWNER_LOST)
+        self.blocked()
+        with self.assertRaises(RuntimeError):
+            self.t.wait()
+        self.io.close_interface.assert_not_called()
+
+    def test_owner_lost_during_partial_cleanup(self):
+        self.start()
+        self.t.wait()
+        self.io.close_interface.side_effect = OSError("lost IPC reply")
+        with self.assertRaises(OSError):
+            self.t.close()
+        self.t.owner_lost()
+        self.assertIsNone(self.t.data)
+        with self.assertRaises(RuntimeError):
+            self.t.close()
+        self.io.release_page.assert_not_called()
