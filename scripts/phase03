@@ -30,7 +30,7 @@ test|run-phase03)
   tmp=$(mktemp -d)
   trap 'rm -r "$tmp"' EXIT
   export PYTHONPATH=tools/macos-capture:$p:scripts
-  for suite in characterization switch-feasibility automation; do
+  for suite in characterization switch-feasibility automation offline; do
     python3 -B -m unittest discover -s "tests/$suite"
   done
   clang -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined \
