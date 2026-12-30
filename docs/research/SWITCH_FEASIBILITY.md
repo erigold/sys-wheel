@@ -44,14 +44,31 @@ See the [build, runtime gates and evidence register](../phases/PHASE_0_3.md). Th
 * [Removal event contract](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/usbhs.h#L120-L126). Clear the signaled manual event and reconcile usbHsQueryAcquiredInterfaces with usbHsIfGetID. Loss or uncertainty invalidates data. An absent interface does not prove retirement. If both events arrive, invalidate first and drain only for ownership.
 * [libusbhsfs request path](https://github.com/DarkMatterCore/libusbhsfs/blob/3b897ed6a79c910aa3f13693f17b80afb802b3b5/source/usbhsfs_request.c#L395-L443) clears the event even on timeout and returns on wait error. Its maintainers explicitly flag unresolved cancellation and possible fatal USB-service failure. This is a warning from mass storage, not proof of a G923 failure. Do not import retry, halt clearing or reset. [libusb asynchronous cancellation](https://libusb.sourceforge.io/api-1.0/group__libusb__asyncio.html#asynccancel) illustrates a distinct completion callback after a cancellation request. That contract is not evidence for Horizon.
 
+### Historical timeout claim
+
+1. The [maintainer's March 1, 2021 observation](https://github.com/DarkMatterCore/libusbhsfs/issues/12#issuecomment-787639034) concerned a storage crash. The original Mode Sense freeze still needed confirmation. In [parent e836136](https://github.com/DarkMatterCore/libusbhsfs/blob/e836136e3574c02e418716cc67091569117b7fad/source/usbhs_ext.c#L20-L56) the modern submission passed zero in the last 64-bit field and waited locally for a finite interval. [adae94c](https://github.com/DarkMatterCore/libusbhsfs/commit/adae94ca6d54821d4fd644645497348a500f650d) passed the proposed duration there **and** changed eventWait to UINT64_MAX. The IPC layout stayed the same. Avoiding early return alone could explain the observation. No isolated test established units, expiry, a terminal timeout report or a bound on service access.
+2. On April 21, 2021 the [maintainer removed the reimplementation](https://github.com/DarkMatterCore/libusbhsfs/commit/0c79ff76ccb4d5fc2fc828da6569b87ea19b07f1) citing advice that the wrapper offered no timeout. On February 1, 2023 [libnx exposed the ID](https://github.com/switchbrew/libnx/commit/7549d3b12447fc18114fcea40a176f7b984d1e3e), naming the formerly unknown report field at 0x10 and exposing the caller value previously fixed at zero. The [June 2023 libusbhsfs diff](https://github.com/DarkMatterCore/libusbhsfs/commit/5596e564ba92e2c670c51a2e24a2f2ae071db22f) places ten seconds on eventWait and passes zero as ID despite ambiguous commit prose.
+3. Current evidence supports a mistaken historical interpretation. The real version distinction is pre-2.0 synchronous SubmitInRequest with a separate 32-bit millisecond timeout versus modern command 4. No reviewed evidence shows a change from timeout to ID across modern HOS releases. Client sources alone cannot exclude undocumented internal behavior. No official service implementation establishing bounded cancellation was found.
+
+The [4.12.0 report](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/usbhs.h#L80-L86) has a service xferId, result, requested size, actual size and echoed caller id. The [compile-only ABI check](../../tests/switch-feasibility/usb_report_abi.c) confirms the 24-byte layout and signature with devkitA64 GCC using `-D__SWITCH__ -isystem /opt/devkitpro/libnx/include -std=gnu11 -fsyntax-only`. It cannot verify real event delivery.
+
 ### Alternatives
 
-| Option | Conclusion |
-|---|---|
-| A. Consume matching completion | Preferred normal path. A silent endpoint or missing report defeats a finite bound. |
-| B. Cancel or close | No verified completion fence for pending host IN. Do not close as a substitute for cancellation. |
-| C. Retain ownership | Necessary containment after ambiguity. A live page cannot guarantee process lifetime through forced exit, nor bounded cleanup. |
-| D. Other reception API | Sync waits indefinitely, legacy timed submission predates HOS 2, batch and shared rings change transport or reporting only. None demonstrates safer teardown. |
+| Option | Evidence | Buffer safety | Bounded exit | Decision |
+|---|---|---|---|---|
+| A. Internal deadline | Caller ID echoed, no deadline field on modern path | No retirement proof | No demonstrated bound | Reject |
+| B. Explicit cancellation | No documented host cancel or terminal cancellation event. Device-side Cancel is unrelated | Unknown | Unknown | Blocked |
+| C. Endpoint Close | Wrapper loses result. Destructor invokes close per Switchbrew | No proven last-access point | Synchronous IPC unbounded by caller | Blocked |
+| D. Other reception | Synchronous wrapper waits indefinitely. Batch and shared ring change submission or reporting only | Same unresolved case | No | Reject |
+| E. Resident owner | Long-lived page can avoid premature reuse while owner lives | Conditional containment only | No safe termination guarantee | Insufficient |
+
+Completion event means retrieve reports. It does not identify the request or certify recovery after removal. No host API reviewed confirms the last possible access after endpoint close, interface loss or process death. A destructor calling Close establishes neither ordering relative to unmapping nor a guarantee of a report after owner death. Internal abort, DMA draining or automatic unmapping remain unknown.
+
+### Minimum offline discriminator
+
+The [extended model](../../experiments/switch-feasibility/usb_lifecycle.py) varies caller ID independently of the local wait. Compare the same hypothetical timeout report with and without explicit retirement for the matching request. Only the acknowledged case allows mock cleanup and neither exposes payload. The string service-timeout and retired callback are hypothetical inputs, never Horizon result codes or IPC. Owner loss is terminal for the observer and preserves uncertainty about outstanding memory. This supersedes the unconditional error quarantine below only in the hypothetical model.
+
+Before any hardware request, obtain a version-specific service contract or independently reviewable implementation showing exactly when the host stops accessing a request on silence, removal and owner exit. Require finite progress even when no completion is delivered and verify cache requirements. Absent that evidence, stop here.
 
 ### Hypothetical single-shot design
 

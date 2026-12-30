@@ -140,3 +140,7 @@ The missing HDLS coexistence case was exercised once. Initial indices 0 and 1 pe
 **NO-GO for requesting physical IN execution.** [Review and proposed single request](../research/SWITCH_FEASIBILITY.md#c26d-transfer-lifecycle). A successful completion has a report path. An indefinitely silent endpoint, removal or failed report retrieval has no demonstrated bounded release path. Defer acquisition as well. Require a reviewed lifetime guarantee, memory contract and separate owner authorization. Confirm console availability before any use.
 
 15 host-only lifecycle simulations passed within 48 Python tests. Replayed 39 fixtures and 39,152 reports and verified existing artifact hashes. No hardware access, new NRO, USB discovery or HDLS run. Console automation remains unchanged. This gate does not change earlier observations or authorize Phase 0.4.
+
+### Alternative review — NO-GO retained
+
+The [historical timeout claim and alternatives](../research/SWITCH_FEASIBILITY.md#historical-timeout-claim) do not establish a service deadline. The ABI check passed. Host coverage is now 21 lifecycle tests within 54 Python tests, plus replay of 39 fixtures and 39,152 reports. No console access or physical tests. No request for execution approval.
