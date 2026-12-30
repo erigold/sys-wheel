@@ -71,10 +71,10 @@ The intended console footprint is the new `/switch/sys-wheel-phase03/` directory
 Evaluation | Verdict | Evidence or blocker
 ---|---|---
 Toolchain | PASS | Reproducible AArch64 ELF and NRO builds, local package inventory
-USB discovery | PENDING | First trace complete, no Logitech visibility or timed attachment confirmation
-USB mode | PENDING | Switch C26D/C26E observations needed
-USB descriptors | PENDING | Dock interface and endpoint records needed
-USB acquisition | PENDING | Confirm suitable available C26E interface first
+USB discovery | PASS | Trial 2 observed attachment and removal
+USB mode | PASS | Identity observed as C26D only, capture gate closed
+USB descriptors | PASS | C26D current interface and endpoints recorded
+USB acquisition | DEFERRED | No C26E interface observed
 Physical input | PENDING | IN capture on Switch needed
 Cross-platform consistency | PENDING | Switch bytes and operator labels needed
 HDLS access | PENDING | `hid:dbg` init, work-buffer attach and state result needed
@@ -101,3 +101,9 @@ The [independent workflow](../AUTOMATION.md) verified all three approved local N
 HOS 22.5.0, Atmosphère flag set, hbmenu applet. USB HS init, both event registrations and both event removals succeeded. Service closed normally. The complete 1,186-byte trace ended at 90.031 s with 1,713 samples, maximum all-query gap 52.849 ms. All four initial views were valid and empty, with no changes, no C26D/C26E events and no operator marks. The operator tried wheel X twice. The probe only handles Switch controller prompts. T16C confirmed the export screen, enabled explicit export and return to hbmenu. DBI readback matched the saved size. Original and analysis remain private.
 
 USB service access and evidence collection PASS. Wheel visibility and mode PENDING. A registered filter does not show a device. The operator confirmed direct dock attachment after launching the probe and observed wheel self-calibration. No hub was used. The exact attachment time relative to the 90-second window is unknown. Calibration alone does not establish successful USB enumeration. For a supervised timing check, mark attachment with a Switch controller during observation and correlate the mark with physical attachment and removal. No claim or active initialization.
+
+## USB discovery trial 2 — 2026-12-30 UTC
+
+Same approved USB NRO in applet mode. T16C marked attachment at 3.833 s and removal at 50.686 s. Operator confirmed direct dock connection, calibration, stable rest and subsequent disconnection. Empty baseline, first visible and available 046D:C26D at 21.181 s, still present at the removal mark, absent at 70.009 s. One C26D event, zero C26E events. No acquired interface observed. The 90.011 s session recorded 1,715 samples with a maximum all-query gap of 52.801 ms rounded up. Both event removals succeeded and usb:hs closed. DBI retrieved 5,394 bytes with matching SHA-256 on readback. Private trace retained separately from trial 1.
+
+Current configuration 1, interface 0 alternate 0, class/subclass/protocol FF/47/D0, interrupt IN 0x81 and OUT 0x01, both 64-byte maximum packets and raw interval 1. Availability does not prove acquisition or report delivery. Persistent C26D stops the USB path. No claim, endpoint transfer, mode change or active initialization. Independent HDLS and application context remain pending.
