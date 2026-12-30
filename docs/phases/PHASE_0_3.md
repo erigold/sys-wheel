@@ -79,7 +79,8 @@ Physical input | PENDING | IN capture on Switch needed
 Cross-platform consistency | PENDING | Switch bytes and operator labels needed
 HDLS access | PASS | Applet service, attach, state and cleanup verified
 Virtual controller | PASS | One new FullKey slot, 11 witnessed states, slot restored in applet
-End-to-end integration | PENDING | Both independent paths must first pass
+Offline parser, mapping and replay | PASS | [Recorded C26E inputs](#offline-input-integration) only
+End-to-end integration | PENDING | No physical G923 to HDLS path
 Game smoke test | DEFERRED | Integrated input and neutralization must pass
 Application detection | CONDITIONAL PASS | Identity and closure verified, independent focus signal pending
 Resource characterization | CONDITIONAL PASS | Static artifacts measured, runtime CPU, memory and latency pending
@@ -144,3 +145,19 @@ The missing HDLS coexistence case was exercised once. Initial indices 0 and 1 pe
 ### Alternative review — NO-GO retained
 
 The [historical timeout claim and alternatives](../research/SWITCH_FEASIBILITY.md#historical-timeout-claim) do not establish a service deadline. The ABI check passed. Host coverage is now 21 lifecycle tests within 54 Python tests, plus replay of 39 fixtures and 39,152 reports. No console access or physical tests. No request for execution approval.
+
+## Offline input integration
+
+[Host experiment](../../experiments/switch-feasibility/offline_input.py) and [regression](../../tests/offline/test_input.py). Run `scripts/phase03 test` from the root with the private Phase 0.2 cases in their original location or FIXTURES. No device required. The existing replay loader checks hashes, capture completeness, target and row metadata. Only C26E joystick ID 1, 11 bytes including ID, observed hat and bit ranges and observed final byte 05 are accepted. The trailing byte's meaning is unknown. Never apply this parser to C26D.
+
+`decode(rid, raw) → Input → fullkey(value) → FullKey` models HDLS button bits and axes, without a service handle, battery, transport or publication. Each frame is rebuilt from scratch. All choices below are experimental.
+
+| Recorded field | Normalization and provisional mapping |
+|---|---|
+| Steering 5–6 | Little-endian minus 32768. Treat ±200 codes as center to cover observed rest variation. Clamp left X to ±16000, the earlier HDLS test amplitudes. No angle or full-lock inference. Other axes zero. |
+| Accelerator, brake, clutch 7–9 | Independent pressure codes 255 minus byte. At 16 or above, accelerator adds A and brake adds B. This uses the original overlap tolerance, not a driving threshold. Clutch remains internal. |
+| Face, directional and auxiliary controls | A/B/X/Y by label, hat 0–7 to cardinal or diagonal D-pad, 8 released. Left/right paddles to L/R, LSB/RSB to stick clicks, Menu/View to Plus/Minus. Xbox, wheel Plus/Minus and dial remain internal. No system button. Simultaneous inputs combine by bitwise OR. |
+
+Two passes per fixture matched in capture order. 39,152 reports produced 39,152 states plus 39 explicit terminal neutrals per pass. All 39 recorded final frames were already neutral. Observed steering peaks were −12856 and +14222. Each isolated pedal covered 0–255. The independent [Phase 0.2 observations](PHASE_0_2.md) and unchanged manifest check direction, hat transitions, button cycles, T12 triple overlap windows, and 140 and 833 right/brake/A samples in T19 and its holdout. The SHA-256 fingerprint in the regression locks ordered output after these checks. It does not supply physical expectations.
+
+On EOF or explicit simulated link loss, emit neutral and stop. Malformed input or an I/O exception yields neutral before propagating the error to a consuming caller. No timing inference from quiet callbacks, real watchdog, calibration, USB acquisition or live HDLS integration. Host result only. 61 Python tests including seven new checks, 11 simulated HDLS scenarios and the private fixture verification passed. The [USB review](../research/SWITCH_FEASIBILITY.md#independent-client-cross-check) remains closed at NO-GO.
