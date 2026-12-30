@@ -25,6 +25,8 @@ For recovery, return to hbmenu with **+** from the export screen, or use the usu
 
 ## PoC A — discovery
 
+Use a paired Joy-Con or Pro Controller for **all** button prompts, including export. The probe inventories USB interfaces automatically without reading wheel buttons. During observation X only records a marker in memory. On the export screen press X and wait for `Saved ... bytes` and the filename before pressing + to exit. Exiting without export loses the in-memory trace.
+
 Follow the [Phase 0.2 physical gate](../../docs/research/MACOS_CHARACTERIZATION_PLAN.md#physical-gate-before-connecting). Verify a firm mount, clear travel and immediate access to the original supply's power cutoff. Keep people and objects clear. Observe autonomous calibration without restraining the wheel. Unexpected movement or resistance, sound, heat, odor, mount instability or loss of monitoring ends the trial.
 
 1. With the G923 disconnected and games closed, run `usb-discovery.nro`. Confirm `usbHsInitialize` returned 0 and `All Logitech interfaces: 0  rc=0x00000000`, followed by `Observing for 90s`. A service or baseline failure is grounds to export with the wheel disconnected. Avoid other Logitech USB peripherals in the trial.
