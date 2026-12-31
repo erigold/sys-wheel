@@ -122,3 +122,7 @@ UTM `v5.0.9-2` (Apache-2.0), Canonical Ubuntu Server cloud image `20261213` and 
 ### E2.2 — USB backend selection for preflight
 
 Keep Apple Virtualization for the existing development VM and the first separately authorized generic USB trial. Its accessory assignment path is present on this host. A second VM would add maintenance and a different USB redirection path. Consider QEMU/HVF after a specific Apple backend limitation is observed and a comparison is approved. Both guest capture paths leave original host enumeration outside the verified evidence. Keep E2-A on the native Linux track and the Switch transfer lifecycle gate closed. [E2.2 comparison and validation plan](../research/E2_2_USB_PASSTHROUGH.md)
+
+### E2.3 — Installed Fusion alternative
+
+Keep the UTM guest for the proposed model 1914 trial. Fusion 26.0.1 is installed on the Mac and exposes an ARM64 USB arbitrator and separate virtual controller options. If UTM shows a specific accessory assignment limitation, consider Fusion before adding a QEMU/HVF guest. A switch needs an approved comparison against the observed limitation. Linux interface ownership and the limits of a guest-side capture still apply under either product. [E2.3 Phase A evidence](../research/E2_3_GENERIC_USB_CONTROLLER.md#vmware-fusion-como-alternativa)

@@ -257,3 +257,7 @@ Instrumentation deferred. Require offline recovery of a session-bound, ordered p
 ### E2.2 — USB passthrough feasibility
 
 [Backend review and generic USB validation plan](../research/E2_2_USB_PASSTHROUGH.md). Apple Virtualization USB capability is available, QEMU/HVF is viable in principle and USB Passthrough Readiness remains PARTIAL. Linux VM Protocol Investigation Feasibility is CONDITIONAL. A supervised generic accessory is the next proposed witness. E2-A Physical Capture Readiness NO-GO, USB Transfer Lifecycle NO-GO, Phase 0.3 OPEN — BLOCKED.
+
+### E2.3 — Generic USB controller validation, Phase A
+
+[The planned Xbox controller 1914 trial](../research/E2_3_GENERIC_USB_CONTROLLER.md) reached the physical authorization gate. The controller stayed disconnected. The read-only inventory, empty capture and monitor startup were exercised. Fusion 26.0.1 is an installed alternative and UTM remains the selected environment. The physical USB verdicts are pending. USB Transfer Lifecycle NO-GO, Phase 0.3 OPEN — BLOCKED, Phase 0.4 DEFERRED.
