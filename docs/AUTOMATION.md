@@ -75,3 +75,11 @@ El OCR puede confundir dígitos. Se contrasta el nombre contra la SD y el tick i
 * study_runner.py 430–454 verifica el hash, limita el tiempo y dirige --path. No se incorporaron el takeover ni rutas del juego.
 * tools/switch_hardware.py 368–388 comprueba tamaño y descarga temporal con curl. Se conserva ftplib de sys-wheel con modo pasivo, tamaño y hash.
 * bins/ftpd-classic.nro coincide con el [activo oficial v3.2.1](https://github.com/mtheall/ftpd/releases/tag/v3.2.1), NACP 3.2.1-2, 531599 bytes, SHA-256 e915ad08719b2740a4d2708a7224e402f70647a15ee57129590b8fb66138cd0d. [Licencia GPL-3.0](https://api.github.com/repos/mtheall/ftpd/license?ref=v3.2.1). Uso privado independiente. Sin redistribución, descarga automática ni binarios en Git. Para otro equipo proporcionar localmente ese activo verificado.
+
+### Fixture HDLS
+
+Requiere autorización específica del usuario para el hash de la [prueba](phases/PHASE_0_3.md#fixture-hdls-readiness) y confirmación de disponibilidad de la consola. G923 desconectado, juegos cerrados, emuMMC, red de confianza, hbmenu en modo applet, mandos estables, supervisión y foco continuo. No abrir HOME, juegos ni suspender durante la prueba.
+
+Usar los pasos de console descritos arriba. Tras status, ejecutar fixture-hdls, comprobar la pantalla Fixture replay antes de attach y confirmar neutral antes de sequence. Ejecutar cada acción por separado. No usar run-phase03. Exigir 11 muestras crecientes en el nuevo FullKey con botones y ejes previstos, neutral final, retirada confirmada y RESTORE slots=1. Exportar con export, recuperar con retrieve, comprobar cierre de FTPD y revisar el log privado. Sin confirmación de limpieza, detener la automatización de controles.
+
+Ante anomalía con la sonda aún enfocada, + solicita aborto. Fallo de publicación, muestra ausente, cambio de slot o pérdida de foco observada detienen la secuencia y solicitan neutral y retirada. La espera previa a Y se limita a 30 s. Conservar la pantalla y el log si es seguro. Si el mando persiste, no repetir, no navegar con entradas virtuales ni abrir un juego. Usar la recuperación manual habitual de la consola y comprobar la desaparición del mando antes de otro ensayo. No hay garantía de neutralización inmediata durante suspensión o bloqueo IPC.

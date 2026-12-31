@@ -161,3 +161,20 @@ The [historical timeout claim and alternatives](../research/SWITCH_FEASIBILITY.m
 Two passes per fixture matched in capture order. 39,152 reports produced 39,152 states plus 39 explicit terminal neutrals per pass. All 39 recorded final frames were already neutral. Observed steering peaks were −12856 and +14222. Each isolated pedal covered 0–255. The independent [Phase 0.2 observations](PHASE_0_2.md) and unchanged manifest check direction, hat transitions, button cycles, T12 triple overlap windows, and 140 and 833 right/brake/A samples in T19 and its holdout. The SHA-256 fingerprint in the regression locks ordered output after these checks. It does not supply physical expectations.
 
 On EOF or explicit simulated link loss, emit neutral and stop. Malformed input or an I/O exception yields neutral before propagating the error to a consuming caller. No timing inference from quiet callbacks, real watchdog, calibration, USB acquisition or live HDLS integration. Host result only. 61 Python tests including seven new checks, 11 simulated HDLS scenarios and the private fixture verification passed. The [USB review](../research/SWITCH_FEASIBILITY.md#independent-client-cross-check) remains closed at NO-GO.
+
+## Fixture HDLS readiness
+
+**CONDITIONAL GO for a supervised applet trial only. Execution PENDING.** No console access during preparation. The [selector](../../experiments/switch-feasibility/fixture_sequence.py) runs on the Mac, checks each private callback against the original manifest and session integrity, then compares the offline conversion to fixed expected fields. Only generated labels, masks and X values are compiled. No private reports, timestamps or session metadata enter the NRO. This tests a derived sequence, not device decoding on Switch.
+
+| Source and zero-based index | Raw steering | Signed displacement | Mapped X | Normalized accelerator / brake / clutch | Expected |
+|---|---:|---:|---:|---|---|
+| T02 0 | 32694 | −74 | 0 | 0 / 0 / 0 | Neutral |
+| T03 6621 | 19912 | −12856 | −12856 | 0 / 0 / 0 | Left |
+| T04 3674 | 46990 | +14222 | +14222 | 0 / 0 / 0 | Right |
+| T06 253 | 32814 | +46 | 0 | 255 / 0 / 0 | A |
+| T07 726 | 32814 | +46 | 0 | 0 / 255 / 0 | B |
+| T19 retry 1354 | 35120 | +2352 | +2352 | 0 / 78 / 0 | Physical A plus brake B, right |
+
+Each non-neutral row is immediately followed by its recorded release. In order, indices 13858, 7768, 1028, 966 and 2725 yielded raw 32803, 32814, 32814, 32814 and 32813. All mapped to zero. Steering is centered integer displacement with the provisional dead zone described above. No conversion to degrees or percentage of full travel. Pedal bytes are inverted, including raw brake 177 in the combined sample. Button masks are 0, 1, 2 or 3. Other axes are zero. The original cadence is replaced with 11 steps of 200 ms, nominally 2.2 seconds.
+
+Run `scripts/phase03 fixture-build` with local fixtures. Build target fixture is opt-in. Two builds matched ELF and NRO byte for byte. The 237624-byte fixture-hdls.nro has SHA-256 `cd7e3a1ac09bd9e4521200c5867b2616ffb74276d7d729dd4736f2d78d20ef29`. The hash pins the artifact, not execution permission. Linked HDLS allowlist passed with no USB, networking or PM calls detected. Prior HDLS hash unchanged. 65 Python checks, 11 host HDLS scenarios and all 39152 fixture reports passed. [Run and recovery](../AUTOMATION.md#fixture-hdls).
