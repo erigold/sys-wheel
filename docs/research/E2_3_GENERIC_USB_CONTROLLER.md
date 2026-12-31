@@ -56,3 +56,19 @@ La API general de libusb advierte que liberar una interfaz puede llevarla a alts
 | E2.3 Overall | FASE A COMPLETA, FASE B PENDIENTE DE AUTORIZACIÓN |
 
 `scripts/phase03 test` pasó las 69 pruebas Python y verificaciones de anfitrión y fixtures. Las pruebas de captura y liberación física, la ejecución de Fusion y el reinicio con accesorio quedan pendientes. **USB Transfer Lifecycle NO-GO. Phase 0.3 OPEN — BLOCKED. Phase 0.4 DEFERRED.** Una eventual captura funcional del 1914 se limita a UTM y Linux en esta combinación. [Gate de ciclo de vida](DMA_OWNERSHIP.md) · [Fases](../ROADMAP.md)
+
+## Fase B — Primera sesión autorizada
+
+Se iniciaron `udevadm monitor` y una captura de 90 segundos en `usbmon0` antes de pedir la conexión. macOS enumeró el mando 1914 por cable como `045e:0b12`. El operador confirmó que vio **Virtual Machine Accessories** y dejó el mando sin seleccionar para UTM. Durante la ventana de captura, `utmctl usb list` permaneció vacío en las comprobaciones y Ubuntu solo mostró sus dos hubs virtuales. Se detuvo el ensayo al vencer la ventana y se verificó la retirada del mando en el registro USB de macOS.
+
+| Veredicto | Resultado de la sesión |
+|---|---|
+| Physical USB Assignment | PENDIENTE. Identidad confirmada en macOS. El paso de selección en UTM quedó incompleto. |
+| libusb Interface Acquisition | NO EJECUTADA. No se abrió un handle del mando. |
+| Interrupt IN Read | NO EJECUTADA. No se envió sondeo desde el lector. |
+| usbmon Trace Integrity | PENDIENTE para el mando. El pcapng se decodificó con cero registros y `dumpcap` reportó cero descartes. Udev no registró `add` ni `remove` del mando. |
+| Disconnect / Reconnect | Retirada confirmada en macOS. Sin reconexión en esta sesión. |
+| USB Resource Release | Cierre de observadores y ausencia de descriptores de USB abiertos verificados en Ubuntu. Liberación de una interfaz física pendiente. |
+| E2.3 Overall | PARTIAL. Enumeración física en macOS verificada, asignación a Ubuntu pendiente. |
+
+Se conservaron el pcapng, los registros de `dumpcap` y udev, los inventarios y sus hashes SHA-256 fuera de Git. El siguiente intento en UTM debe completar la selección del 1914 con ambos monitores activos. Esta sesión todavía no aporta una comparación física con VMware Fusion. **USB Transfer Lifecycle NO-GO. Phase 0.3 OPEN — BLOCKED. Phase 0.4 DEFERRED.** [Gate de ciclo de vida](DMA_OWNERSHIP.md)

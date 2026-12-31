@@ -261,3 +261,5 @@ Instrumentation deferred. Require offline recovery of a session-bound, ordered p
 ### E2.3 — Generic USB controller validation, Phase A
 
 [The planned Xbox controller 1914 trial](../research/E2_3_GENERIC_USB_CONTROLLER.md) reached the physical authorization gate. The controller stayed disconnected. The read-only inventory, empty capture and monitor startup were exercised. Fusion 26.0.1 is an installed alternative and UTM remains the selected environment. The physical USB verdicts are pending. USB Transfer Lifecycle NO-GO, Phase 0.3 OPEN — BLOCKED, Phase 0.4 DEFERRED.
+
+[E2.3 Phase B, first supervised session](../research/E2_3_GENERIC_USB_CONTROLLER.md#fase-b--primera-sesión-autorizada) confirmed `045e:0b12` in macOS. The assignment menu was visible to the operator and the controller was left unselected. The guest capture and USB event monitor recorded no traffic or attachment for the controller. Removal from macOS and guest observer cleanup were verified. E2.3 Overall PARTIAL, USB Transfer Lifecycle NO-GO, Phase 0.3 OPEN — BLOCKED, Phase 0.4 DEFERRED.
