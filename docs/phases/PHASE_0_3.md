@@ -188,3 +188,9 @@ The single new log resolved a one-digit OCR discrepancy through SD listing and i
 ### Foreground feasibility — static only
 
 [ADR-009 investigation](../research/SWITCH_FEASIBILITY.md#external-foreground-detection) leaves PM identity PASS and external foreground PENDING. Host unittest suites passed 69 tests (11 characterization, 29 switch-feasibility, 18 automation, 11 offline). No new NRO, console trial or HDLS replay. External trial NO-GO pending a qualifying source. C26D acquisition remains NO-GO and Phase 0.3 stays open.
+
+### Cooperative focus timing — INCONCLUSIVE
+
+One supervised application-context launch from hbmenu applet mode with games closed and wheel disconnected. Local SHA-256 matched `e6d161729b962004ae627b0cb98293e9d7532d7bb388a44478a51e7878dc0dbd`. NetLoader and nxlink completed transfer (exit 0). T16C confirmed the application prompt and all three PM initializations displayed zero. The prompt follows the start sample in the code. Its CONTEXT fields and tick were never recovered.
+
+After physical HOME the operator reported HOME with no unambiguous return to the same session. Automation stopped without further console commands. Neither termination nor suspension was established. No POWER step, snapshot, normal exit, export, FTPD launch, SD readback or confirmed return to hbmenu. Private host records and the initial screen were preserved. No callback order, timestamp differences or lost messages can be inferred. The single launch authorization is spent. Do not resume automation from the stale host launch record. ADR-009 remains open, FR-06 PENDING, C26D NO-GO and Phase 0.4 deferred.

@@ -83,3 +83,7 @@ Build a standalone test application that reports its **own** focus change and re
 ### ADR-009 — External focus remains unresolved
 
 [Static review and simulated guard](../research/SWITCH_FEASIBILITY.md#external-foreground-detection) retain the independent witness requirement. Reject shared PM events and PDM history as activation sources. Neither polling faster nor observing cooperative resume repairs missing ownership evidence. Prefer private invalidation plus bounded reconciliation only if isolation and revocation are demonstrated. Otherwise remain neutral and inactive. Reuse the existing cooperative probe for timing only under separate approval.
+
+### ADR-009 — Cooperative HOME observation
+
+The [single supervised attempt](../phases/PHASE_0_3.md#cooperative-focus-timing--inconclusive) reached HOME without a confirmed path back to the running probe. End-of-run export depends on continuity, so missing records cannot distinguish callback loss from loss of access to the trace. Require a demonstrated return path or independently preserved evidence before proposing another timing trial. No external focus inference or change to FR-06.
