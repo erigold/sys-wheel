@@ -79,3 +79,7 @@ ADR-016 | Joy-Con slot survived the full sequence and original slots returned. |
 ### ADR-009 follow-up proposal, approval required
 
 Build a standalone test application that reports its **own** focus change and resume callbacks with monotonic timestamps, using [libnx applet hooks](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/applet.h#L40-L79). Compare HOME and return against single external screen and title observations. Record delayed callbacks or missing transitions. No input publication, game modification, resident installation or shared PM event consumption. This tests timing on a cooperative target only. A production decision still needs a separately reviewed read-only system foreground signal observable from outside the game. Remain neutral on unknown, stale or contradictory state.
+
+### ADR-009 — External focus remains unresolved
+
+[Static review and simulated guard](../research/SWITCH_FEASIBILITY.md#external-foreground-detection) retain the independent witness requirement. Reject shared PM events and PDM history as activation sources. Neither polling faster nor observing cooperative resume repairs missing ownership evidence. Prefer private invalidation plus bounded reconciliation only if isolation and revocation are demonstrated. Otherwise remain neutral and inactive. Reuse the existing cooperative probe for timing only under separate approval.
