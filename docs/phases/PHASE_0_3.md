@@ -194,3 +194,47 @@ The single new log resolved a one-digit OCR discrepancy through SD listing and i
 One supervised application-context launch from hbmenu applet mode with games closed and wheel disconnected. Local SHA-256 matched `e6d161729b962004ae627b0cb98293e9d7532d7bb388a44478a51e7878dc0dbd`. NetLoader and nxlink completed transfer (exit 0). T16C confirmed the application prompt and all three PM initializations displayed zero. The prompt follows the start sample in the code. Its CONTEXT fields and tick were never recovered.
 
 After physical HOME the operator reported HOME with no unambiguous return to the same session. Automation stopped without further console commands. Neither termination nor suspension was established. No POWER step, snapshot, normal exit, export, FTPD launch, SD readback or confirmed return to hbmenu. Private host records and the initial screen were preserved. No callback order, timestamp differences or lost messages can be inferred. The single launch authorization is spent. Do not resume automation from the stale host launch record. ADR-009 remains open, FR-06 PENDING, C26D NO-GO and Phase 0.4 deferred.
+
+## Technical blocker review
+
+Phase 0.3 remains open. Defer 0.4. This review defines evidence gates only. No approved trial needs repeating. Classification applies to the decision in each row. Resolved means the specified fact or criterion is settled, not that a blocked capability passed.
+
+[Mac characterization](PHASE_0_2.md) and [offline replay](#offline-input-integration) establish C26E decoding and provisional mapping for 39 recordings and 39,152 reports. [Dock inventory](#usb-discovery-trial-2--2026-12-30-utc) establishes persistent C26D and removal. [Joy-Con coexistence](#supervised-context-and-joy-con-follow-up--2026-12-30-utc) and [fixture replay](#fixture-hdls-hardware-result--2026-12-31-utc) were separate applet trials. The latter verified 11/11 readbacks, neutral, detach and slot restoration. Neither establishes live input, resident coexistence, Pro Controller behavior or game compatibility.
+
+### A — C26D acquisition remains NO-GO
+
+Element | Classification | Decision
+---|---|---
+Required capability | Blocked | Obtain attributable wheel samples and safely relinquish ownership even if no input arrives.
+Evidence | Resolved | FF/47/D0, interrupt IN 0x81, 64-byte maximum. Neither that maximum nor the C26E 11-byte format specifies a C26D report.
+Missing guarantee | Blocked | Require version-matched service implementation or authoritative lifecycle contract proving bounded terminal disposition and last DMA access under silence, unplug, ambiguous submission, blocked IPC and process death. [Previous review](../research/SWITCH_FEASIBILITY.md#alternatives) still stands.
+Distinct alternative | Investigable | Bypass raw client transfers only if an existing OS provider already owns this exact device and publishes attributable copied states. [Npad state access](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/hid.h#L1684) illustrates a consumer interface. It supplies no proof of C26D recognition. A helper wrapping the same requests inherits the blocker.
+Risk | Blocked | Premature reuse risks memory corruption. Indefinite retention prevents safe shutdown. Translated states may lose pedals, duplicate input or feed back virtual output.
+Acceptance | Resolved | For raw access require the above proof, validated sizes, cache ownership and a bounded release sequence. For managed input require device support, physical source isolation, independent controls, freshness, loss and unsubscribe semantics. That route could satisfy functional input only, never certify raw reads. Separately require labeled C26D evidence before decoder reuse.
+Next permitted step | Investigable | Inspect provider support tables or service contracts offline only when a concrete source is available. Reject undocumented support. No physical request.
+Withdrawal | Deferred | Before submission, abort on any missing guarantee. Future raw path must stop submissions, prove terminal ownership return, release endpoint then interface then service, and only then reclaim storage. On failed proof prohibit reuse or retry. Containment alone cannot justify launch.
+
+### B — FR-06 remains PENDING
+
+Element | Classification | Decision
+---|---|---
+Required capability | Blocked | An external resident observer must identify the current input recipient and revoke eligibility on focus loss.
+Evidence | Resolved | PM identity survived HOME. [Cooperative timing](#cooperative-focus-timing--inconclusive) was inconclusive. No inference about process death, missing callbacks or external ownership.
+Missing guarantee | Blocked | No verified, authorized, non-consuming binding between live input ownership and a specific application lifetime with reliable revocation.
+Distinct alternative | Investigable | Seek a documented input-routing owner query or private change subscription in service contracts. [Last active Npad and caller styles](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/hidsys.h#L263-L274) identify a device or capabilities. [Next return destination](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/applet.h#L2244) predicts navigation. None identifies the current recipient.
+Risk | Blocked | A correct snapshot can become stale before publication. Input could reach HOME or an overlay. Unknown, contradictory or stale evidence must invalidate queued input and leave output neutral and inactive.
+Acceptance | Resolved | Require documented observer permissions, lifetime binding, revocation or enforced isolation, then independently witnessed play, HOME, overlay, return, closure and signal loss. No shared PM events. No activation based on the [simulation](../research/SWITCH_FEASIBILITY.md#external-foreground-detection).
+Next permitted step | Investigable | Prioritize a static owner and revocation contract review. Record service, caller role, returned identity, transition ordering and failure semantics. Stop if no source establishes them. Manual selection requires a separate scope decision and safe deactivation.
+
+### Evidence retention decision
+
+Loss of access to the UI is an evidence collection problem. Even a perfect self trace cannot solve external authorization. Require evidence recovery independent of the UI before reconsidering any disruptive timing trial.
+
+Option | Cost and guarantee | Residual risk
+---|---|---
+Existing RAM and final export | Low runtime overhead, requires return | Entire trace may be inaccessible
+Bounded append with durable checkpoints | SD writes and synchronization delay, recover committed prefix without UI | Perturbs timing, torn tail, no observations while suspended
+Acknowledged private host stream | IPC/network and collector overhead, acknowledged prefix survives process loss | Disconnection, buffering, privacy and clock alignment
+Independent screen timeline | Host storage and sampling delay, visible transitions survive process loss | Cannot establish callback dispatch or emission time
+
+Instrumentation deferred. Require offline recovery of a session-bound, ordered prefix after abrupt interruption without UI return, explicit gap detection and bounded overhead before proposing any repeat. No option supplies missing event origin timestamps. Resident costs, lifecycle, integrity and integrated safety gates above remain outstanding even if both primary blockers are resolved.
