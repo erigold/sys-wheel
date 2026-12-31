@@ -253,3 +253,7 @@ Instrumentation deferred. Require offline recovery of a session-bound, ordered p
 ### E2.1 — Linux environment provisioning and preflight
 
 [Ubuntu ARM64 in UTM](../research/E2_1_LINUX_PREFLIGHT.md) passed environment, SSH automation, toolchain and guest `usbmon` checks. USB passthrough is PARTIAL. The preflight captured virtual root hub traffic with the G923 disconnected. E2-A physical capture readiness is NO-GO. USB Transfer Lifecycle NO-GO. Phase 0.3 OPEN — BLOCKED.
+
+### E2.2 — USB passthrough feasibility
+
+[Backend review and generic USB validation plan](../research/E2_2_USB_PASSTHROUGH.md). Apple Virtualization USB capability is available, QEMU/HVF is viable in principle and USB Passthrough Readiness remains PARTIAL. Linux VM Protocol Investigation Feasibility is CONDITIONAL. A supervised generic accessory is the next proposed witness. E2-A Physical Capture Readiness NO-GO, USB Transfer Lifecycle NO-GO, Phase 0.3 OPEN — BLOCKED.
