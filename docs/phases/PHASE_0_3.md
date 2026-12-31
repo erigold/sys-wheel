@@ -249,3 +249,7 @@ Instrumentation deferred. Require offline recovery of a session-bound, ordered p
 ### E2.0 — Static protocol and architecture review
 
 [Linux capture boundaries, protocol sources and architecture options](../research/E2_PROTOCOL.md). Prefer independent direct USB development with sys-con as a reference. Buttons and D-pad only for navigation remain proposed. Passive observation without host IN requests cannot resolve C26D input behavior. No physical approval. E0 PARTIAL, USB Transfer Lifecycle NO-GO, E1 deferred, Phase 0.3 OPEN — BLOCKED.
+
+### E2.1 — Linux environment provisioning and preflight
+
+[Ubuntu ARM64 in UTM](../research/E2_1_LINUX_PREFLIGHT.md) passed environment, SSH automation, toolchain and guest `usbmon` checks. USB passthrough is PARTIAL. The preflight captured virtual root hub traffic with the G923 disconnected. E2-A physical capture readiness is NO-GO. USB Transfer Lifecycle NO-GO. Phase 0.3 OPEN — BLOCKED.
