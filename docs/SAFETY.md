@@ -16,7 +16,9 @@ Controller rumble is not native wheel feedback. Assume neither wheel commands no
 
 Default disarmed. Separate policy and watchdog from effect generation. Deny arbitrary writes, including during initialization. Require reviewed allowlists, explicit arming, current session, valid configuration, fresh heartbeat and verified device state. Check final encoded output against intended direction, aggregate magnitude, rate, duration and expiry before sending. Reject invalid or unbounded commands. Unapproved limits mean zero force. Determine numerical ceilings and watchdog timing from device evidence and a reviewed hazard analysis.
 
-On expiry, missed heartbeat, communication loss, unplug, suspend, title change or exit, invalid configuration, emergency stop or internal failure:
+Game suspension alone may retain the v1 input mapping under [FR-06](REQUIREMENTS.md#fr-06--automatic-game-profile-selection). Any suspension still disarms force. This exception applies only to the controller mapping.
+
+On expiry, invalid report, missed heartbeat, communication loss, unplug, console sleep, title change or exit, invalid configuration, emergency stop or internal failure:
 
 1. Latch disarmed, invalidate pending output and neutralize input.
 2. If reachable, request a verified bounded stop and check independent confirmation. Treat missing confirmation as unknown physical state.

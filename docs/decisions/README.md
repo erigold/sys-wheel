@@ -1,6 +1,6 @@
 # Open architecture decision records
 
-Each row is one ADR. Context identifies the question. Alternatives pair benefits (+) with drawbacks (−). Costs are hypotheses. Record evidence, rationale, date and supersession on resolution. States are PROPOSED, ACCEPTED, REJECTED or DEFERRED. None selected.
+Each row is one ADR. Context identifies the question. Alternatives pair benefits (+) with drawbacks (−). Costs are hypotheses. Record evidence, rationale, date and supersession on resolution. States are PROPOSED, ACCEPTED, REJECTED or DEFERRED. ADR-009 records the approved v1 policy. Implementation choices remain open.
 
 ADR / context | Alternatives and tradeoffs | Resource impact | Risk | Required evidence | State
 ---|---|---|---|---|---
@@ -12,7 +12,7 @@ ADR / context | Alternatives and tradeoffs | Resource impact | Risk | Required e
 006 Switch USB | usbHs wrapper +reuse −API limits / direct service +control −maintenance | handles and transfer memory | denied claim | dock transfer and release traces | PROPOSED
 007 Virtual input | supported service path +isolation −permissions / existing integration +precedent −coupling | slots and publication cost | stuck input | physical recognition and withdrawal | PROPOSED
 008 Rumble | routed events +timing −access / omit +safe −lost feature | queue and wakeups | wrong controller | attributed on/off traces | DEFERRED
-009 Title | notifications +low idle −missed events / bounded query +recheck −delay | IPC frequency | stale profile | foreground, menu and exit logs | PROPOSED
+009 Title | notifications +low idle −missed events / bounded query +recheck −delay | IPC frequency | stale profile | Program ID, navigation fallback and neutral transition traces | ACCEPTED
 010 Profiles | TOML/JSON +tooling −parser / INI/subset +small −grammar / compiled +bounded −editor | peak parse memory | corruption | migration, fuzz and peak measurements | PROPOSED
 011 IPC | request/reply +simple −copies / shared snapshots +throughput −synchronization | sessions vs pages | stale clients | death and version mismatch tests | PROPOSED
 012 Concurrency | event loop +small −blocking / workers +isolation −races | stacks and switches | watchdog starvation | worst-case stalled I/O trace | PROPOSED
@@ -69,14 +69,18 @@ ADR-001 | Original C probes compile against installed libnx using its published 
 ADR-004 | Dock C26D persisted. [Mac C26E replay](../phases/PHASE_0_3.md#offline-input-integration) validates only the recorded layout. | Keep distinct decoders and unknown startup ownership. See [protocol review](../research/G923_PROTOCOL.md#c26d-readiness--phase-03-static-review-only).
 ADR-006 | Discovery confirmed IF0 interrupt IN 81. No claim. | NO-GO. Caller ID is not a verified deadline. Separate 64-byte candidate request from page storage. Require verified buffer release on all paths. [Review](../research/SWITCH_FEASIBILITY.md#c26d-transfer-lifecycle).
 ADR-007 | HDLS neutral, 11 witnesses and detach verified in applet. [Fixture NRO](../phases/PHASE_0_3.md#fixture-hdls-readiness) prepared from host-validated FullKey fields. All 11 derived states verified in one applet run, with neutral exit and slot restoration. | Keep separate resident and lifecycle gates.
-ADR-009 | PM identifies a suspended game. External title is unchanged across HOME. | Require an independent foreground witness. Unknown focus must inhibit publication.
+ADR-009 | PM identity persists across HOME. | Select by Program ID under FR-06. Strict focus is optional in v1.
 ADR-012 | Separate NROs isolate USB from HDLS. Discovery bounds its event wait. USB endpoint and HDLS IPC remain synchronous at their dispatch boundaries. | A bounded local drain can fail. A resident page cannot cover owner loss. No new submission, cleanup or exit claim on unresolved ownership. Require bounded IPC and teardown evidence before hardware trials.
 ADR-013 | Baseline ELF/NRO sizes are recorded with buffers and instrumentation identified. | Measure accounting, CPU, allocations and transfer-to-publication latency under the correct context and compare to A/B baseline.
 ADR-014 | HOS 22.5.0 is documented by Atmosphère and installed headers compile the candidate API paths. | Validate actual HOS, Atmosphère and launcher mode on the reference emuMMC before widening the firmware matrix.
 ADR-015 | Source and linked USB calls enforce discovery-only behavior. Physical power cutoff and autonomous calibration observation remain part of the operator procedure. | Preserve dock attach records. Review any C26D-mode investigation before requesting a separate control-operation approval.
 ADR-016 | Joy-Con slot survived the full sequence and original slots returned. | Pro Controller and resident coexistence remain open.
 
-### ADR-009 follow-up proposal, approval required
+### ADR-009 — Automatic selection accepted for v1
+
+The owner-approved [FR-06](../REQUIREMENTS.md#fr-06--automatic-game-profile-selection) supersedes the strict foreground gate in the historical notes below. Use application presence and Program ID. A driving mapping may therefore affect HOME or applets while the game is suspended. Confirmed absence or a known ID without a profile selects navigation. Lookup failures remain faults. Neutralize before switching. This decision accepts the policy only. Resident selection and fault recovery remain unverified.
+
+### ADR-009 historical follow-up proposal
 
 Build a standalone test application that reports its **own** focus change and resume callbacks with monotonic timestamps, using [libnx applet hooks](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/applet.h#L40-L79). Compare HOME and return against single external screen and title observations. Record delayed callbacks or missing transitions. No input publication, game modification, resident installation or shared PM event consumption. This tests timing on a cooperative target only. A production decision still needs a separately reviewed read-only system foreground signal observable from outside the game. Remain neutral on unknown, stale or contradictory state.
 

@@ -5,6 +5,7 @@ For each run retain requirement IDs, revision, configuration, versions, seed, in
 Tier | Proposed checks | Acceptance evidence
 ---|---|---
 Fully automated | FR-01–04 unit vectors for framing, signedness, limits, calibration, curves, button combinations, pedal thresholds and profile validation | Independent boundary tables including invalid ranges
+Fully automated | FR-06 profile transitions with held buttons, steering and pedals across navigation → compatible A → suspended A → compatible B → exit. Include an unmatched ID, lookup failure, corrupt profile and failed neutralization | Navigation on confirmed absence or unmatched ID. Permit A across HOME. Require neutral before each change and only fresh samples after it. No activation on failure or replay of queued state
 Fully automated | FR-06–09 scripted backend and IPC, initialization, timeout, truncation, malformed reports, reconnect, profile switch, client death, sleep/resume | Ordered trace, exclusive claim and neutral output on faults
 Fully automated | NFR-04 command generation, expiry, saturation, watchdog and fault injection | Mock sink rejects forbidden writes, no claim of motor response
 Fully automated | NFR-03 replay regression, corrupted configs, fuzz parsers, static analysis, ASan, UBSan, long randomized sequences | Reproducible seeds, minimized failures and memory diagnostics

@@ -48,7 +48,7 @@ The macOS witnesses are 39 immutable physical fixtures, 39,152 reports and indep
 
 ### Application detection
 
-`pmdmntGetApplicationProcessId` returns a process identity. The PM Program ID functions identify that process. The NRO records its own AppletType and focus independently on applet events or operator marks. An application PID can coexist with HOME, an applet or a title-hosted NRO. Self notifications cannot establish a different application's foreground state. A background callback can arrive after resume. The pinned Atmosphère implementation exposes one autoclearing process event and consumes shared lifecycle flags on `GetProcessEventInfo`. The NRO tests only whether it can open pm:shell. Avoid subscribing to or draining shared PM notifications. Look for an authorized, non-consumptive foreground signal before selecting a resident design. Otherwise FR-06 stays open. [PM event handle and delivery](https://github.com/Atmosphere-NX/Atmosphere/blob/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/stratosphere/pm/source/impl/pm_process_tracker.cpp#L183-L191) · [PM process flags](https://github.com/Atmosphere-NX/Atmosphere/blob/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/stratosphere/pm/source/impl/pm_process_manager.cpp#L293-L348)
+`pmdmntGetApplicationProcessId` returns a process identity. The PM Program ID functions identify that process. The NRO records its own AppletType and focus independently on applet events or operator marks. An application PID can coexist with HOME, an applet or a title-hosted NRO. Self notifications cannot establish a different application's foreground state. A background callback can arrive after resume. The pinned Atmosphère implementation exposes one autoclearing process event and consumes shared lifecycle flags on `GetProcessEventInfo`. The NRO tests only whether it can open pm:shell. Avoid subscribing to or draining shared PM notifications. For v1, use [FR-06](../REQUIREMENTS.md#fr-06--automatic-game-profile-selection). Earlier foreground investigations remain historical evidence. [PM event handle and delivery](https://github.com/Atmosphere-NX/Atmosphere/blob/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/stratosphere/pm/source/impl/pm_process_tracker.cpp#L183-L191) · [PM process flags](https://github.com/Atmosphere-NX/Atmosphere/blob/6b0c077b4c608a3a2ee712b8dc35fee87ceb62e8/stratosphere/pm/source/impl/pm_process_manager.cpp#L293-L348)
 
 ### Resources
 
@@ -82,7 +82,8 @@ Virtual controller | PASS | One new FullKey slot, 11 witnessed states, slot rest
 Offline parser, mapping and replay | PASS | [Recorded C26E inputs](#offline-input-integration) only
 End-to-end integration | PENDING | No physical G923 to HDLS path
 Game smoke test | DEFERRED | Integrated input and neutralization must pass
-Application detection | CONDITIONAL PASS | Identity and closure verified, independent focus signal pending
+Application identity | PASS | PM identity and closure observed in applet trials
+Automatic profile selection | PENDING | Resident selection, navigation fallback and neutral transitions unverified
 Resource characterization | CONDITIONAL PASS | Static artifacts measured, runtime CPU, memory and latency pending
 Lifecycle | CONDITIONAL PASS | Timeout and sequence cleanup verified, sleep and focus loss pending
 Coexistence | CONDITIONAL PASS | Joy-Con slot stable throughout sequence, Pro Controller unavailable
@@ -216,7 +217,11 @@ Acceptance | Resolved | For raw access require the above proof, validated sizes,
 Next permitted step | Investigable | Inspect provider support tables or service contracts offline only when a concrete source is available. Reject undocumented support. No physical request.
 Withdrawal | Deferred | Before submission, abort on any missing guarantee. Future raw path must stop submissions, prove terminal ownership return, release endpoint then interface then service, and only then reclaim storage. On failed proof prohibit reuse or retry. Containment alone cannot justify launch.
 
-### B — FR-06 remains PENDING
+### B — FR-06 policy revised, implementation PENDING
+
+Strict focus is no longer a v1 blocker. Verify selection by existing Program ID, general navigation when absent or unmatched, neutral transitions and fault handling. The following matrix records the superseded strict-focus gate only.
+
+#### Historical external focus assessment
 
 Element | Classification | Decision
 ---|---|---
@@ -239,4 +244,4 @@ Bounded append with durable checkpoints | SD writes and synchronization delay, r
 Acknowledged private host stream | IPC/network and collector overhead, acknowledged prefix survives process loss | Disconnection, buffering, privacy and clock alignment
 Independent screen timeline | Host storage and sampling delay, visible transitions survive process loss | Cannot establish callback dispatch or emission time
 
-Instrumentation deferred. Require offline recovery of a session-bound, ordered prefix after abrupt interruption without UI return, explicit gap detection and bounded overhead before proposing any repeat. No option supplies missing event origin timestamps. Resident costs, lifecycle, integrity and integrated safety gates above remain outstanding even if both primary blockers are resolved.
+Instrumentation deferred. Require offline recovery of a session-bound, ordered prefix after abrupt interruption without UI return, explicit gap detection and bounded overhead before proposing any repeat. No option supplies missing event origin timestamps. Resident costs, lifecycle, integrity and integrated safety gates above remain outstanding even after USB acquisition is resolved.

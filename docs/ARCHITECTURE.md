@@ -15,13 +15,13 @@ One USB owner → backend → G923 codec → calibrated core state → active ma
 
 Standalone NRO claims directly only with resident absent or after confirmed quiescence, cancellation and release. Require exclusive platform claim, otherwise disable standalone overlap. Busy or uncertain means refuse access. Connected mode leaves ownership unchanged. On exit close sessions, cancel pending work and release owned handles. On client death require confirmed OS cleanup before resident reacquisition. A timeout alone never transfers ownership.
 
-Start inactive. On claim establish a fresh session generation, verify identity and safe initialization, then require current title, validated profile and fresh input before publishing. On invalidation revoke output, neutralize or withdraw controller, invalidate queued generations and apply the [safety sequence](SAFETY.md). Retry with bounded backoff only after release. Test host death and stale callbacks in 0.3.
+Start inactive. On claim establish a fresh session generation, verify identity and safe initialization, then require a resolved [FR-06 selection](REQUIREMENTS.md#fr-06--automatic-game-profile-selection), validated profile and fresh input before publishing. On invalidation revoke output, neutralize or withdraw controller, invalidate queued generations and apply the [safety sequence](SAFETY.md). Retry with bounded backoff only after release. Test host death and stale callbacks in 0.3.
 
 ## Configuration
 
 - Device record holds measured capabilities, axis ranges, minima, maxima, center, inversion and reusable calibration.
 - System record controls safety ceilings, logging, diagnostics, global limits and error policy.
-- Game record binds verified Title ID to logical rotation, sensitivity, dead zones, curves, buttons, pedal modes and thresholds. Optional fields request centering, resistance, damping, intensity and rumble translation within system limits only.
+- The general navigation profile covers confirmed absence or an unmatched Program ID. A game record binds verified Program ID to logical rotation, sensitivity, dead zones, curves, buttons, pedal modes and thresholds. Optional fields request centering, resistance, damping, intensity and rumble translation within system limits only.
 
 Validate schema version, size, ranges, finite values and identity before activation. Reject duplicate or unsupported fields and attempts to override safety. Neutralize before replacing the sole resident profile. Keep editing, backup and recovery outside gameplay. Corruption requires explicit restoration and validation.
 
