@@ -1,6 +1,8 @@
-# Operación privada de Phase 0.3
+# Automatización local de Phase 0.3
 
-La rama experiment/phase-0-3-switch-feasibility conserva los experimentos pendientes. El baseline de main separa las secciones de 0.3 de la investigación anterior. No hay reconstrucción de fechas. Conservar los [veredictos](phases/PHASE_0_3.md), el [procedimiento físico](../experiments/switch-feasibility/README.md) y el [aviso ISC](../experiments/switch-feasibility/NOTICE-libnx.txt). Antes de publicar falta revisar newlib, GCC runtime y licencias de los objetos enlazados. Sin licencia definitiva.
+El repositorio erigold/sys-wheel es público para revisión independiente. Mantener las capturas, credenciales, configuración local y evidencias originales fuera de Git.
+
+La rama experiment/phase-0-3-switch-feasibility conserva los experimentos pendientes. El baseline de main separa las secciones de 0.3 de la investigación anterior. No hay reconstrucción de fechas. Conservar los [veredictos](phases/PHASE_0_3.md), el [procedimiento físico](../experiments/switch-feasibility/README.md) y el [aviso ISC](../experiments/switch-feasibility/NOTICE-libnx.txt). Antes de distribuir binarios falta revisar newlib, GCC runtime y licencias de los objetos enlazados. Sin licencia definitiva.
 
 ## Operación desde la raíz
 

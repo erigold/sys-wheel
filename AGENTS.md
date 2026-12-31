@@ -1,7 +1,7 @@
 # Working agreement
 
 - Read [scope](docs/REQUIREMENTS.md) and [gates](docs/ROADMAP.md). Never advance phases or expand scope without approval. Preserve original evidence.
-- Use Git with stable main, feature/*, experiment/* and fix/* branches. Make focused descriptive commits. Push only to private erigold/sys-wheel. Never publish private captures, logs, credentials or machine settings.
+- Use Git with stable main, feature/*, experiment/* and fix/* branches. Make focused descriptive commits. Push only to the public erigold/sys-wheel repository. Preserve its visibility. Never publish private captures, logs, credentials or machine settings.
 - Automate routine work using existing sys-wheel scripts. Never modify GH3-NS or depend on it at runtime. Keep physical safety decisions human.
 - Prioritize safety and stability. Never request motor activation in 0.2. Follow [safety gates](docs/SAFETY.md) before any future actuation.
 - Keep resident work minimal. Measure each runtime change against the [budget](docs/RESOURCE_BUDGET.md).
