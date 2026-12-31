@@ -85,3 +85,40 @@ Requiere autorización específica del usuario para el hash de la [prueba](phase
 Usar los pasos de console descritos arriba. Tras status, ejecutar fixture-hdls, comprobar la pantalla Fixture replay antes de attach y confirmar neutral antes de sequence. Ejecutar cada acción por separado. No usar run-phase03. Exigir 11 muestras crecientes en el nuevo FullKey con botones y ejes previstos, neutral final, retirada confirmada y RESTORE slots=1. Exportar con export, recuperar con retrieve, comprobar cierre de FTPD y revisar el log privado. Sin confirmación de limpieza, detener la automatización de controles.
 
 Ante anomalía con la sonda aún enfocada, + solicita aborto. Fallo de publicación, muestra ausente, cambio de slot o pérdida de foco observada detienen la secuencia y solicitan neutral y retirada. La espera previa a Y se limita a 30 s. Conservar la pantalla y el log si es seguro. Si el mando persiste, no repetir, no navegar con entradas virtuales ni abrir un juego. Usar la recuperación manual habitual de la consola y comprobar la desaparición del mando antes de otro ensayo. No hay garantía de neutralización inmediata durante suspensión o bloqueo IPC.
+
+## Temporización cooperativa de application-context
+
+Preparación local de Phase 0.3. Una ejecución futura requiere autorización independiente para SHA-256 `e6d161729b962004ae627b0cb98293e9d7532d7bb388a44478a51e7878dc0dbd`. La recompilación aislada del objetivo application coincidió byte por byte con el NRO aprobado de 233528 bytes. verify_build validó las superficies enlazadas y pasaron 29 pruebas de viabilidad y 18 de automatización. Sin acceso a consola. FR-06 y foco externo siguen pendientes. USB C26D sigue NO-GO.
+
+### Qué mide la traza
+
+[main.c](../experiments/switch-feasibility/application-context/main.c) instala el hook después de inicializar PM. Abre y cierra pm:shell sin pedir eventos. Registra CONTEXT con trigger start, self-focus, self-resume u operator, tipo de applet y foco propio. Después consulta identidad PM si está disponible. OnExitRequest solo registra APPLET_EVENT. PLUS termina por operator-stop sin requerir ese callback.
+
+[libnx 4.12.0](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/source/services/applet.c#L3033-L3125) procesa como máximo un mensaje por llamada a appletMainLoop. OnFocusState actualiza primero la caché consultando el estado actual. OnResume no la refresca por sí mismo. Varias transiciones pueden dejar el mismo valor al procesarse. Durante suspensión no se procesa nada. Al volver pueden despacharse mensajes pendientes sin reconstruir los estados intermedios. El bucle duerme 50 ms además del trabajo de pantalla e IPC. No existe una cota de entrega demostrada.
+
+[probe.c](../experiments/switch-feasibility/common/probe.c) marca cada línea al escribirla en RAM, después de evaluar sus argumentos. Tiempo relativo al tick de inicio, en ns enteros mediante [ticks × 625 / 12](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/arm/counter.h), unos 52,08 ns por tick nominal. Esa granularidad no mide precisión de entrega. No hay hora de emisión, marca de suspensión ni latido. No inferir tiempo dormido. El reloj de pared del Mac y el tick del NRO no están sincronizados. La observación T16C incluye captura, red y OCR.
+
+### Una sola ventana supervisada
+
+Tras autorización, reconfirmar emuMMC, juegos cerrados, Joy-Con disponibles, G923 desconectado, red fiable, espacio para exportar y hbmenu applet visible. Revalidar hash y sesión anterior resuelta. Usar el flujo console anterior con status y application-context. Confirmar APPLICATION y servicios en pantalla. No abrir otro applet ni juego. Un solo operador controla las transiciones físicas. Ningún comando durante HOME o suspensión.
+
+Paso | Acción y referencia independiente | Evidencia posible
+---|---|---
+1. Primer plano | Confirmar pantalla inicial y anotar orden y hora del Mac en privado | start, tipo 2 y own_focus=1 esperados
+2. HOME | Una pulsación física breve de HOME. Anotar aparición de HOME | Posible self-focus o petición de salida. HOME visible no prueba suspensión del proceso
+3. Retorno | Solo si existe retorno inequívoco a la misma sesión, volver físicamente y confirmar APPLICATION. Nunca relanzar Álbum | Registrar orden self-focus y self-resume si existen. Una pantalla idéntica sola no prueba continuidad
+4. Suspensión y reanudación | Si sigue la misma sesión y queda margen, reposo breve con POWER físico y despertar normal bajo supervisión. Anotar apagado y retorno. Sin tráfico durante reposo. Si requiere navegación inesperada, detenerse | Posible self-resume. El reposo del sistema es distinto del cambio a HOME. Sin confirmación independiente, suspensión del proceso indeterminada
+5. Cierre | Tras recuperar APPLICATION estable, esperar dos segundos y usar snapshot una sola vez. X registra operator y PLUS termina | Comparar operator con start y comprobar END operator-stop
+
+Objetivo de terminar la toma antes de 40 s del Mac. La ventana interna de 60 s empieza tras start y se comprueba después de appletMainLoop. No garantiza cierre mientras esté suspendido. Si falta margen, omitir el reposo y registrar cobertura parcial. Si ya aparece TEST_COMPLETED pasar solo a recuperación. No forzar el retorno ni repetir. HOME puede cerrar el applet y perder toda la traza aún en RAM.
+
+### Recuperación y evaluación
+
+El hook se retira antes de END y de la oferta de exportación. Desde TEST_COMPLETED usar export. Solo X en esa pantalla escribe el archivo exclusivo, sincroniza y cierra. PLUS prematuro descarta la evidencia. Verificar Saved y ruta, volver a hbmenu y usar retrieve con FTPD Classic. Exigir doble lectura, SHA-256 del NRO remoto, nombre y run_tick concordantes, BEGIN y END, sin INCOMPLETE ni errores. Confirmar hbmenu y rechazo de conexión al puerto FTP tras el cierre. Ante fallo, estado desconocido, pérdida de foco inesperada o sesión ambigua, detener automatización, conservar evidencias privadas y revisar status solo al recuperar pantalla conocida. Si FTPD sigue activo, cerrar bajo supervisión desde su pantalla confirmada. No reenviar nxlink ni pulsaciones.
+
+Revisar el log original privado en orden de líneas. [probe_checks](../scripts/switch.py) extrae campos sin las marcas temporales de CONTEXT. Conservar empates en orden de archivo y reportar únicamente diferencias entre registros del mismo reloj.
+
+- A tiempo requiere demostrar procesamiento dentro de la transición observada con referencias alineadas. Sin ellas, indeterminado.
+- Después de self-resume describe orden de procesamiento. Solo clasificar entrega tardía si otra evidencia vincula ese mensaje a una transición anterior a la reanudación. No calcular latencia de origen con este NRO.
+- Sin callback en una traza completa significa no observado. Declarar pérdida solo con emisión independiente comprobada y ventana de procesamiento suficiente. Traza ausente o truncada implica resultado inconcluso.
+- Recuperación propia compatible si la misma ejecución conserva tipo y foco inicial en operator tras retorno visible. Una caché coincidente no acredita todos los cambios intermedios ni el foco de terceros.
