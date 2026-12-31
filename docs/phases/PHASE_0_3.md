@@ -203,6 +203,8 @@ Phase 0.3 remains open. Defer 0.4. This review defines evidence gates only. No a
 
 ### A — C26D acquisition remains NO-GO
 
+[E0 static DMA ownership review](../research/DMA_OWNERSHIP.md) is PARTIAL. Mesosphère holds a physical reference for a live device mapping on the inspected path. Neither its use by usb:hs nor retention through final DMA is established. Report Ring removes retrieval IPC only. No E1.
+
 Element | Classification | Decision
 ---|---|---
 Required capability | Blocked | Obtain attributable wheel samples and safely relinquish ownership even if no input arrives.
