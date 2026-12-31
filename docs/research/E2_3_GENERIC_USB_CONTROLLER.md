@@ -72,3 +72,19 @@ Se iniciaron `udevadm monitor` y una captura de 90 segundos en `usbmon0` antes d
 | E2.3 Overall | PARTIAL. Enumeración física en macOS verificada, asignación a Ubuntu pendiente. |
 
 Se conservaron el pcapng, los registros de `dumpcap` y udev, los inventarios y sus hashes SHA-256 fuera de Git. El siguiente intento en UTM debe completar la selección del 1914 con ambos monitores activos. Esta sesión todavía no aporta una comparación física con VMware Fusion. **USB Transfer Lifecycle NO-GO. Phase 0.3 OPEN — BLOCKED. Phase 0.4 DEFERRED.** [Gate de ciclo de vida](DMA_OWNERSHIP.md)
+
+## Fase B — Segundo ensayo autorizado
+
+La captura y udev estaban activos antes de conectar. Tras la selección en macOS, el mando apareció en `utmctl usb list` como `045e:0b12`. El intento de conexión de ese accesorio a la VM Ubuntu mediante `utmctl usb connect` devolvió `OSStatus -2700` y el mensaje «The USB device 'Controller (1:1)' is not supported for capture by virtual machines». Se detuvo la prueba de adquisición tras el rechazo. La retirada del mando se confirmó en macOS y la lista de accesorios de UTM volvió a quedar vacía.
+
+| Veredicto | Resultado del segundo ensayo |
+|---|---|
+| Physical USB Assignment | FAIL en la combinación ensayada. El accesorio llegó a UTM y falló su entrega a Ubuntu. |
+| libusb Interface Acquisition | NO EJECUTADA. El lector no abrió un handle. |
+| Interrupt IN Read | NO EJECUTADA. |
+| usbmon Trace Integrity | Pcapng legible con cero registros y cero descartes reportados. Udev tampoco registró eventos USB en el invitado. |
+| Disconnect / Reconnect | Retirada confirmada en macOS. Reconexión detenida tras el rechazo. |
+| USB Resource Release | Observadores cerrados y ausencia de descriptores USB abiertos verificada en Ubuntu. La liberación de interfaz física no se ejercitó. |
+| E2.3 Overall | FAIL para passthrough del 1914 con UTM 5.0.9 y Apple Virtualization en la configuración probada. |
+
+La traza, el error original de UTM y los hashes se conservaron fuera de Git. El rechazo justifica considerar primero la ruta de asignación USB de VMware Fusion en una comparación separada y autorizada. La compatibilidad de Fusion con este mando sigue sin probarse. **USB Transfer Lifecycle NO-GO. Phase 0.3 OPEN — BLOCKED. Phase 0.4 DEFERRED.** [Alternativa en Fusion](#vmware-fusion-como-alternativa)

@@ -126,3 +126,5 @@ Keep Apple Virtualization for the existing development VM and the first separate
 ### E2.3 — Installed Fusion alternative
 
 Keep the UTM guest for the proposed model 1914 trial. Fusion 26.0.1 is installed on the Mac and exposes an ARM64 USB arbitrator and separate virtual controller options. If UTM shows a specific accessory assignment limitation, consider Fusion before adding a QEMU/HVF guest. A switch needs an approved comparison against the observed limitation. Linux interface ownership and the limits of a guest-side capture still apply under either product. [E2.3 Phase A evidence](../research/E2_3_GENERIC_USB_CONTROLLER.md#vmware-fusion-como-alternativa)
+
+The second E2.3 session confirmed the specific limitation. macOS made the Xbox 1914 available to UTM, and the Apple Virtualization backend returned an error when asked to attach it to the guest. Keep the existing UTM environment for development. Consider Fusion first for a separately authorized comparison of this accessory. [Observed UTM rejection](../research/E2_3_GENERIC_USB_CONTROLLER.md#fase-b--segundo-ensayo-autorizado)
