@@ -80,6 +80,8 @@ ADR-016 | Joy-Con slot survived the full sequence and original slots returned. |
 
 The owner-approved [FR-06](../REQUIREMENTS.md#fr-06--automatic-game-profile-selection) supersedes the strict foreground gate in the historical notes below. Use application presence and Program ID. A driving mapping may therefore affect HOME or applets while the game is suspended. Confirmed absence or a known ID without a profile selects navigation. Lookup failures remain faults. Neutralize before switching. This decision accepts the policy only. Resident selection and fault recovery remain unverified.
 
+Keep the validated virtual controller available across application changes and neutralize before replacing the mapping. The proposed navigation controls (buttons and D-pad only, no steering or pedals) await approval. [E2.0](../research/E2_PROTOCOL.md#profile-selection-and-process-identity) finds the PM queries sufficient in principle without a SaltyNX dependency. No change to the historical focus findings.
+
 ### ADR-009 historical follow-up proposal
 
 Build a standalone test application that reports its **own** focus change and resume callbacks with monotonic timestamps, using [libnx applet hooks](https://github.com/switchbrew/libnx/blob/7644c9b26099aa2d2145bc72a21ee24190e92085/nx/include/switch/services/applet.h#L40-L79). Compare HOME and return against single external screen and title observations. Record delayed callbacks or missing transitions. No input publication, game modification, resident installation or shared PM event consumption. This tests timing on a cooperative target only. A production decision still needs a separately reviewed read-only system foreground signal observable from outside the game. Remain neutral on unknown, stale or contradictory state.

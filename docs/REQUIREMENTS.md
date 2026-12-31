@@ -28,7 +28,7 @@ NFR-04 | Ship MVP at FFB 0, prevent unsafe output | [Safety review](SAFETY.md) i
 
 ## FR-06 — Automatic Game Profile Selection
 
-The resident module presents the wheel as a conventional virtual controller. For v1, select the control profile automatically from the existing application's Program ID. Strict foreground detection is optional. A suspended compatible game may retain its driving profile, including while HOME or an applet receives controller input.
+Keep the wheel available as a conventional virtual controller while connected and validated, including during profile changes with neutral output. Safety faults take precedence. For v1, select the control profile automatically from the existing application's Program ID. Strict foreground detection is optional. A suspended compatible game may retain its driving profile, including while HOME or an applet receives controller input.
 
 Application observation | Required behavior with valid configuration and fresh input
 ---|---
@@ -37,6 +37,8 @@ Confirmed absence of an application or confirmed Program ID without a matching p
 Failed, stale or contradictory lookup | Neutralize and remain inactive until resolved under FR-09
 
 Before any profile change, stop mapping, discard queued input and neutralize all buttons and axes. Require successful neutralization before activating the replacement and use only fresh reports thereafter. A corrupt matching profile is a configuration fault. Physical disconnect, invalid or stale reports and internal failures require safe neutralization regardless of profile. Console sleep and recovery remain subject to FR-08.
+
+**Navigation mapping proposal, pending owner approval.** Enable buttons and D-pad only. Keep steering and all three pedals disabled in this profile. This proposal does not remap a suspended game automatically.
 
 ## Independent optional gates
 

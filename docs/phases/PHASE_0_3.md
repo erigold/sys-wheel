@@ -245,3 +245,7 @@ Acknowledged private host stream | IPC/network and collector overhead, acknowled
 Independent screen timeline | Host storage and sampling delay, visible transitions survive process loss | Cannot establish callback dispatch or emission time
 
 Instrumentation deferred. Require offline recovery of a session-bound, ordered prefix after abrupt interruption without UI return, explicit gap detection and bounded overhead before proposing any repeat. No option supplies missing event origin timestamps. Resident costs, lifecycle, integrity and integrated safety gates above remain outstanding even after USB acquisition is resolved.
+
+### E2.0 — Static protocol and architecture review
+
+[Linux capture boundaries, protocol sources and architecture options](../research/E2_PROTOCOL.md). Prefer independent direct USB development with sys-con as a reference. Buttons and D-pad only for navigation remain proposed. Passive observation without host IN requests cannot resolve C26D input behavior. No physical approval. E0 PARTIAL, USB Transfer Lifecycle NO-GO, E1 deferred, Phase 0.3 OPEN — BLOCKED.
