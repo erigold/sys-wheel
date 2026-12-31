@@ -15,6 +15,7 @@ from pathlib import Path
 
 PROBES = Path("experiments/switch-feasibility")
 sys.path.insert(0, str(PROBES.resolve()))
+from fixture_sequence import SELECTION
 from summarize_trace import summarize, read_records
 
 ROOT = "/switch/sys-wheel-phase03/"
@@ -24,7 +25,7 @@ HASH = {name: digest for digest, name in
 TESTS = ("usb-discovery", "hdls", "application-context")
 PROTECTED = ("/switch/gh3-nx/gh3-nx.nro", "/switch/gh3-nx/gh3.toml",
              "/config/sys-clk/config.ini", "/atmosphere/contents/00FF0000636C6BFF/exefs.nsp")
-LOG = re.compile(r"(usb-discovery|hdls|application-context)-(\d{1,20})\.log")
+LOG = re.compile(r"(usb-discovery|hdls|fixture-hdls|application-context)-(\d{1,20})\.log")
 
 
 def require(ok, message):
@@ -111,7 +112,7 @@ def protected(ftp):
     return result
 
 
-STAGE = re.compile(r"sw-(hdls|application-context|ftpd)-[a-f0-9]{32}\.nro")
+STAGE = re.compile(r"sw-(hdls|fixture-hdls|application-context|ftpd)-[a-f0-9]{32}\.nro")
 
 
 def inventory(ftp):
@@ -166,6 +167,8 @@ def probe_checks(probe, rows):
                  bool(checks) and checks[-1]["attached"] == "0" and
                  all(e["expected"] == e["attached"] and int(e["rc"], 16) == 0 for e in checks))
     expected = "neutral A release-A B release-B left center-after-left right center-after-right A-B-right final-neutral".split()
+    if probe == "fixture-hdls":
+        expected = [label for _, _, label, _, _ in SELECTION]
     witnessed = entries("WITNESS")
     published = entries("PUBLISH")
     ok = (restored and confirmed and len(during) == 9 and len(changed) == 1
@@ -177,6 +180,17 @@ def probe_checks(probe, rows):
                   and w["left_x"] == p["left_x"] for w, p in zip(witnessed, published[1:]))
           and all(int(e["buttons"], 16) == 0 and int(e["left_x"]) == 0 for e in published[-2:])
           and rows[-1][2].get("reason") == "sequence-witnessed")
+    if ok and probe == "fixture-hdls":
+        samples = [int(w["sampling"]) for w in witnessed]
+        required = {"hiddbgInitialize", "hiddbgAttachHdlsWorkBuffer", "hiddbgAttachHdlsVirtualDevice",
+                    "hiddbgDetachHdlsVirtualDevice", "hiddbgReleaseHdlsWorkBuffer"}
+        ok = (services.keys() == required and entries("RESTORE") == [{"slots": "1"}]
+              and int(published[0]["buttons"], 16) == int(published[0]["left_x"]) == 0
+              and entries("CLOSED") == [{"service": "hid:dbg"}]
+              and [c["attached"] for c in checks] == ["1", "1", "0"]
+              and all(b > a for a, b in zip(samples, samples[1:]))
+              and all(int(w["buttons"], 16) == mask and int(w["left_x"]) == x
+                      for w, (_, _, _, mask, x) in zip(witnessed, SELECTION)))
     return dict(services=services, restored=restored, cleanup=confirmed, sequence_verified=ok,
                 witnessed=len(witnessed), physical_marks=entries("PHYSICAL_MARK"))
 
@@ -221,6 +235,9 @@ def collect(ftp, base, snapshot, cfg, launch=None):
             else:
                 require(record["nro_on_sd"] == HASH[probe + ".nro"], "unverified NRO")
             require(record["analysis"]["complete"], "incomplete trace")
+            if probe == "fixture-hdls":
+                require(record["analysis"]["checks"]["sequence_verified"],
+                        "fixture sequence or cleanup unconfirmed")
             save(folder / "summary.json", dict(test=probe, complete=True,
                  nro_sha256=HASH[probe + ".nro"], c26d_observed=record["c26d_observed"],
                  verdict="PENDING"))

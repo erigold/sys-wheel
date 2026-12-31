@@ -21,7 +21,7 @@ PM_CALLS = {
     "pmdmntInitialize", "pmdmntExit", "pmdmntGetApplicationProcessId", "pmdmntGetProgramId",
     "pminfoInitialize", "pminfoExit", "pminfoGetProgramId", "pmshellInitialize", "pmshellExit",
 }
-PROBES = ("usb-discovery", "hdls", "application-context")
+PROBES = ("usb-discovery", "hdls", "application-context", "fixture-hdls")
 
 
 def check(condition, message):
@@ -67,7 +67,7 @@ def verify(folder, name):
                   or s in {"socket", "connect", "listen", "accept", "bind"}
                   for s in symbols), "Unexpected linked network surface")
     hdls_calls = {s for s in symbols if s.startswith("hiddbg")}
-    check(hdls_calls == (HDLS_CALLS if name == "hdls" else set()),
+    check(hdls_calls == (HDLS_CALLS if name in ("hdls", "fixture-hdls") else set()),
           f"Unexpected linked HDLS surface {sorted(hdls_calls)}")
     pm_calls = {s for s in symbols if s.startswith(("pmdmnt", "pminfo", "pmshell"))}
     check(pm_calls == (PM_CALLS if name == "application-context" else set()),

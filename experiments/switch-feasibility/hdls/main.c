@@ -12,6 +12,9 @@ typedef struct {
 } Step;
 
 static const Step steps[] = {
+#ifdef FIXTURE_REPLAY
+#include "fixture_steps.inc"
+#else
     {"neutral", 0, 0},
     {"A", HidNpadButton_A, 0},
     {"release-A", 0, 0},
@@ -23,7 +26,13 @@ static const Step steps[] = {
     {"center-after-right", 0, 0},
     {"A-B-right", HidNpadButton_A | HidNpadButton_B, 16000},
     {"final-neutral", 0, 0},
+#endif
 };
+
+#ifdef FIXTURE_REPLAY
+_Static_assert(sizeof(steps) / sizeof(steps[0]) == 11, "unexpected replay length");
+_Static_assert(HidNpadButton_A == 1 && HidNpadButton_B == 2, "button ABI");
+#endif
 
 static PadState slots[SLOTS];
 
@@ -66,7 +75,11 @@ static bool witnessStep(unsigned slot, const Step *step, bool *seen)
     if (!(sample.attributes & HidNpadAttribute_IsConnected))
         return false;
     if (!*seen &&
+#ifdef FIXTURE_REPLAY
+        sample.buttons == step->buttons &&
+#else
         (sample.buttons & (HidNpadButton_A | HidNpadButton_B)) == step->buttons &&
+#endif
         sample.analog_stick_l.x == step->x && sample.analog_stick_l.y == 0 &&
         sample.analog_stick_r.x == 0 && sample.analog_stick_r.y == 0) {
         *seen = true;
@@ -86,6 +99,12 @@ static const char *runSequence(HdlsSession *session, PadState *controls,
         bool seen = false;
         if (!appletMainLoop() || !focused())
             return "focus-or-exit";
+#ifdef FIXTURE_REPLAY
+        // Never publish a second active step without witnessing the intervening neutral.
+        if (step->buttons > 3 || step->x < -16000 || step->x > 16000 ||
+            (!(i & 1) && (step->buttons || step->x)))
+            return "invalid-step";
+#endif
         u64 deadline = probeNow() + 200 * NS_PER_MS;
         if (!hdlsPublish(session, step->label, step->buttons, step->x))
             return "publish-error";
@@ -104,6 +123,9 @@ static const char *runSequence(HdlsSession *session, PadState *controls,
         if (!seen) {
             all_seen = false;
             probeLog("MISSING_WITNESS state=%s index=%u", step->label, slot);
+#ifdef FIXTURE_REPLAY
+            break;
+#endif
         }
     }
     return all_seen ? "sequence-witnessed" : "sequence-partial";
@@ -118,7 +140,12 @@ int main(void)
     for (unsigned i = 0; i < 8; ++i)
         padInitializeWithMask(&slots[i], UINT64_C(1) << i);
     padInitializeWithMask(&slots[8], UINT64_C(1) << HidNpadIdType_Handheld);
+#ifdef FIXTURE_REPLAY
+    probeStart("fixture-hdls");
+    puts("Fixture replay. Keep the wheel disconnected.");
+#else
     probeStart("hdls");
+#endif
     probeMemory("before");
 
     const char *reason = "operator-stop";
@@ -185,6 +212,16 @@ int main(void)
             svcSleepThread(25 * NS_PER_MS);
         }
         readSlots(current, "after-cleanup", false);
+#ifdef FIXTURE_REPLAY
+        bool restored = true;
+        for (unsigned i = 0; i < SLOTS; ++i)
+            if (current[i] != baseline[i])
+                restored = false;
+        probeLog("RESTORE slots=%u", restored);
+        puts(restored ? "Slots restored." : "Slot restoration unconfirmed.");
+        if (!restored || !clean)
+            reason = "recovery-unconfirmed";
+#endif
     }
     probeMemory("after");
     probeFinish(reason);

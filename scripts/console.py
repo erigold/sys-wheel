@@ -123,7 +123,7 @@ class Console:
                           self.text.replace(" ", "")), "NetLoader host mismatch")
 
     def launch(self, probe):
-        require(probe in ("hdls", "application-context", "ftpd"), "unsupported probe")
+        require(probe in ("hdls", "fixture-hdls", "application-context", "ftpd"), "unsupported probe")
         ftp = probe == "ftpd"
         path = Path(self.cfg.get("ftpd", ".local/ftpd-classic.nro")) if ftp else (
             sw.PROBES / "build" / (probe + ".nro"))
@@ -148,7 +148,7 @@ class Console:
                                     stderr=subprocess.STDOUT, timeout=timeout)
         self.log("NXLINK_EXIT", code=result.returncode)
         result.check_returncode()
-        expected = {"hdls": "HDLS", "application-context": "APPLICATION", "ftpd": "FTPD_RUNNING"}
+        expected = {"hdls": "HDLS", "fixture-hdls": "HDLS", "application-context": "APPLICATION", "ftpd": "FTPD_RUNNING"}
         self.wait(expected[probe], seconds=18)
         if not ftp:
             self.log("TEST_RUNNING", probe=probe)
@@ -224,7 +224,7 @@ def run(c, action):
         c.observe()
     elif action == "ready":
         c.menu()
-    elif action in ("hdls", "application-context"):
+    elif action in ("hdls", "fixture-hdls", "application-context"):
         c.launch(action)
     elif action == "attach":
         c.click("X", "HDLS", "NEUTRAL", "CLEANUP", "TEST_COMPLETED")
@@ -242,7 +242,7 @@ def run(c, action):
 if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices="status ready hdls attach sequence export retrieve application-context snapshot".split())
+    parser.add_argument("action", choices="status ready hdls fixture-hdls attach sequence export retrieve application-context snapshot".split())
     parser.add_argument("--safe", action="store_true")
     args = parser.parse_args()
     require(args.safe or args.action == "status", "confirm supervised safe conditions")

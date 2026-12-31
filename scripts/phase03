@@ -19,6 +19,11 @@ doctor)
   dkp-pacman -Q devkitA64 devkita64-gcc devkita64-newlib libnx switch-tools
   test -x "${DEVKITA64:-/opt/devkitpro/devkitA64}/bin/aarch64-none-elf-gcc"
   ;;
+fixture-build)
+  scripts/phase03 test
+  make -C "$p" fixture
+  python3 -B "$p/verify_build.py" "$p/build" fixture-hdls
+  (cd "$p/build" && grep '  fixture-hdls.nro$' ../approved.sha256 | shasum -a 256 -c -) ;;
 build)
   make -C "$p" all
   scripts/phase03 verify ;;

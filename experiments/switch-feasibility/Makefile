@@ -38,3 +38,18 @@ $(OUT)/%.o: %.c
 
 .SECONDARY:
 -include $(wildcard $(OUT)/*/*.d)
+
+# Separate opt-in build. Validate the private inputs on every invocation.
+.PHONY: fixture force-selection
+fixture: $(OUT)/fixture-hdls.nro
+
+$(OUT)/fixture_steps.inc: force-selection
+	mkdir -p $(@D)
+	cd ../.. && PYTHONPATH=tools/macos-capture python3 -B experiments/switch-feasibility/fixture_sequence.py > "$(abspath $@).tmp"
+	mv "$@.tmp" "$@"
+
+$(OUT)/fixture-hdls/main.o: hdls/main.c $(OUT)/fixture_steps.inc
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -DFIXTURE_REPLAY -I$(OUT) $(CFLAGS) -MMD -MP -c $< -o $@
+
+$(OUT)/fixture-hdls.elf: $(OUT)/fixture-hdls/main.o $(OUT)/hdls/session.o $(OUT)/common/probe.o
